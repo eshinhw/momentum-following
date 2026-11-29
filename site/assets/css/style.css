@@ -194,6 +194,11 @@ h2 {
   margin-bottom: 10px;
 }
 
+.tag.tag-muted {
+  background: var(--border);
+  color: var(--text-muted);
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
@@ -213,6 +218,10 @@ th {
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
+}
+
+.status-muted {
+  color: var(--text-muted);
 }
 
 .contact-list {
