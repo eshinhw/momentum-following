@@ -28,14 +28,14 @@ function renderEquityChart(containerEl, equityCurve, color) {
   const chart = LightweightCharts.createChart(containerEl, {
     layout: {
       background: { color: "transparent" },
-      textColor: "#8b93a7",
+      textColor: "#9a9fa6",
     },
     grid: {
-      vertLines: { color: "#212636" },
-      horzLines: { color: "#212636" },
+      vertLines: { color: "#2c3038" },
+      horzLines: { color: "#2c3038" },
     },
-    rightPriceScale: { borderColor: "#212636" },
-    timeScale: { borderColor: "#212636" },
+    rightPriceScale: { borderColor: "#2c3038" },
+    timeScale: { borderColor: "#2c3038" },
     height: containerEl.clientHeight,
     width: containerEl.clientWidth,
   });
@@ -68,8 +68,8 @@ async function loadStrategyResults() {
     renderMetricsTable(document.getElementById("backtest-metrics"), data.backtest.metrics);
     renderMetricsTable(document.getElementById("forward-metrics"), data.forward_test.metrics);
 
-    renderEquityChart(document.getElementById("backtest-chart"), data.backtest.equity_curve, "#4fd1c5");
-    renderEquityChart(document.getElementById("forward-chart"), data.forward_test.equity_curve, "#f6ad55");
+    renderEquityChart(document.getElementById("backtest-chart"), data.backtest.equity_curve, "#ff6b4a");
+    renderEquityChart(document.getElementById("forward-chart"), data.forward_test.equity_curve, "#60a5fa");
   } catch (err) {
     metaEl.textContent = "Sample strategy results are not available yet.";
     console.error(err);
