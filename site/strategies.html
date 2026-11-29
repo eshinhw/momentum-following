@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Strategies — TradingArx</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a class="nav-brand" href="index.html">TradingArx</a>
+      <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+      <ul class="nav-links">
+        <li><a href="about.html">About</a></li>
+        <li><a href="strategies.html">Strategies</a></li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="datasets.html">Datasets</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Strategies</h2>
+    <p class="page-intro">
+      Signal and strategy definitions developed and tested on this
+      platform, organized by category.
+    </p>
+
+    <div class="card-grid">
+      <div class="card">
+        <span class="tag">Factor</span>
+        <h3>Cross-sectional momentum</h3>
+        <p>Ranks assets by recent relative performance and rotates into the strongest.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Mean reversion</span>
+        <h3>Pairs trading</h3>
+        <p>Trades the spread between cointegrated instruments back to its mean.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Trend</span>
+        <h3>Time-series trend following</h3>
+        <p>Takes long or short exposure based on the direction of an asset's own trend.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Volatility</span>
+        <h3>Volatility risk premium</h3>
+        <p>Harvests the gap between implied and realized volatility.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="container">
+    &copy; 2026 TradingArx. All rights reserved.
+  </footer>
+
+  <script src="assets/js/nav.js"></script>
+</body>
+</html>
