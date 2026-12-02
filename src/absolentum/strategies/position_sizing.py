@@ -6,9 +6,9 @@ We don't trade the S&P 500 itself — it's a benchmark, not a position —
 so only AAPL gets sized here. The S&P 500's total return (via SPY, which
 reinvests dividends) is printed alongside it for context, not allocated.
 
-`risk_parity_weights()` is kept as a reusable utility: with a single
-traded name there's nothing to normalize, but it's ready for whenever
-a second name joins the book.
+With a single traded name there's nothing to risk-parity-weight; see
+`absolentum.data.prices.risk_parity_weights()` (used by sector_momentum.py)
+for whenever a second name joins the book.
 """
 
 import math
@@ -38,19 +38,6 @@ def shares_for_risk_factor(
     """
     raw_shares = (account_value * risk_factor) / atr
     return math.floor(raw_shares)
-
-
-def risk_parity_weights(atr_pct: dict[str, float]) -> dict[str, float]:
-    """Normalize inverse-volatility weights so a basket sums to 100%.
-
-    Each asset's raw weight is proportional to 1 / atr_pct (its ATR
-    expressed as a fraction of price) — lower relative volatility gets a
-    larger share of the book. Normalizing preserves that ratio between
-    assets while fully allocating the account.
-    """
-    inverse = {ticker: 1 / pct for ticker, pct in atr_pct.items()}
-    total = sum(inverse.values())
-    return {ticker: value / total for ticker, value in inverse.items()}
 
 
 def main():

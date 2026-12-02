@@ -49,3 +49,16 @@ def total_return(close: pd.Series) -> float:
 def annualized_return(close: pd.Series, trading_days_per_year: int = 252) -> float:
     years = len(close) / trading_days_per_year
     return float((close.iloc[-1] / close.iloc[0]) ** (1 / years) - 1)
+
+
+def risk_parity_weights(atr_pct: dict[str, float]) -> dict[str, float]:
+    """Normalize inverse-volatility weights so a basket sums to 100%.
+
+    Each asset's raw weight is proportional to 1 / atr_pct (its ATR
+    expressed as a fraction of price) — lower relative volatility gets a
+    larger share of the book. Normalizing preserves that ratio between
+    assets while fully allocating the account.
+    """
+    inverse = {ticker: 1 / pct for ticker, pct in atr_pct.items()}
+    total = sum(inverse.values())
+    return {ticker: value / total for ticker, value in inverse.items()}
