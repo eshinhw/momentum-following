@@ -1,17 +1,14 @@
-"""ATR-based risk parity position sizing, following Clenow's "Stocks on the Move".
+"""ATR-based position sizing for the traded book, following Clenow's "Stocks on the Move".
 
 Run with: python -m absolentum.strategies.position_sizing
 
-Two related but distinct things are computed here:
+We don't trade the S&P 500 itself — it's a benchmark, not a position —
+so only AAPL gets sized here. The S&P 500's total return (via SPY, which
+reinvests dividends) is printed alongside it for context, not allocated.
 
-1. Clenow's fixed-fractional share count: size each position so that a
-   single ATR move changes the account by a fixed `risk_factor` (his
-   default is 0.1%). This is a per-trade risk budget, independent of how
-   many other positions exist.
-2. Risk parity weights: normalize those same ATR-based sizes across a
-   basket so they sum to 100% of the account, while preserving equal
-   risk contribution between positions (the position with the smaller
-   ATR, relative to its price, gets the larger weight).
+`risk_parity_weights()` is kept as a reusable utility: with a single
+traded name there's nothing to normalize, but it's ready for whenever
+a second name joins the book.
 """
 
 import math
@@ -20,15 +17,13 @@ from datetime import datetime
 import pandas as pd
 
 from absolentum.data.momentum_demo import ATR_PERIOD, RISK_FACTOR, START
-from absolentum.data.prices import average_true_range, fetch_daily_prices
+from absolentum.data.prices import annualized_return, average_true_range, fetch_daily_prices, total_return
 
-# Share-based sizing needs a tradable instrument, not the raw index — the
-# S&P 500 index itself (^GSPC, ~$7,400) isn't something you can buy shares
-# of, so SPY stands in for it here.
 TICKERS = {
-    "SPY": "SPY (S&P 500 proxy)",
     "AAPL": "AAPL",
 }
+BENCHMARK_TICKER = "SPY"
+BENCHMARK_LABEL = "S&P 500 (via SPY, dividends included)"
 
 ACCOUNT_VALUE = 100_000
 
@@ -61,28 +56,20 @@ def risk_parity_weights(atr_pct: dict[str, float]) -> dict[str, float]:
 def main():
     end = datetime.today().strftime("%Y-%m-%d")
     rows = {}
-    atr_pct_by_ticker = {}
 
     for ticker, label in TICKERS.items():
         data = fetch_daily_prices(ticker, START, end)
         price = float(data["Close"].iloc[-1])
         atr = float(average_true_range(data, ATR_PERIOD).iloc[-1])
-        atr_pct = atr / price
 
         shares = shares_for_risk_factor(ACCOUNT_VALUE, price, atr)
         rows[label] = {
             "Price": price,
             "ATR": atr,
-            "ATR %": atr_pct,
+            "ATR %": atr / price,
             "Shares (fixed-risk)": shares,
             "Position $": shares * price,
         }
-        atr_pct_by_ticker[label] = atr_pct
-
-    weights = risk_parity_weights(atr_pct_by_ticker)
-    for label, weight in weights.items():
-        rows[label]["Risk Parity Weight"] = weight
-        rows[label]["Risk Parity $"] = weight * ACCOUNT_VALUE
 
     table = pd.DataFrame(rows).T
     print(f"Account value: ${ACCOUNT_VALUE:,.0f}  |  risk factor: {RISK_FACTOR:.2%} per ATR move\n")
@@ -93,9 +80,16 @@ def main():
     display["ATR %"] = display["ATR %"].map(lambda x: f"{x:.2%}")
     display["Shares (fixed-risk)"] = display["Shares (fixed-risk)"].map(lambda x: f"{int(x):,}")
     display["Position $"] = display["Position $"].map(lambda x: f"${x:,.2f}")
-    display["Risk Parity Weight"] = display["Risk Parity Weight"].map(lambda x: f"{x:.1%}")
-    display["Risk Parity $"] = display["Risk Parity $"].map(lambda x: f"${x:,.2f}")
     print(display.to_string())
+
+    benchmark = fetch_daily_prices(BENCHMARK_TICKER, START, end)
+    benchmark_close = benchmark["Close"]
+    bench_total = total_return(benchmark_close)
+    bench_annualized = annualized_return(benchmark_close)
+    print(
+        f"\n{BENCHMARK_LABEL} since {START}: "
+        f"total return {bench_total:+.1%} (annualized {bench_annualized:+.1%}) — benchmark only, not allocated"
+    )
 
 
 if __name__ == "__main__":

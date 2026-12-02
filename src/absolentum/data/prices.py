@@ -33,3 +33,19 @@ def average_true_range(data: pd.DataFrame, period: int = 20) -> pd.Series:
         axis=1,
     ).max(axis=1)
     return true_range.rolling(period).mean()
+
+
+def total_return(close: pd.Series) -> float:
+    """Cumulative return over the full series.
+
+    Dividends are only included if `close` comes from a dividend-paying,
+    auto-adjusted series (e.g. SPY) — a raw price index like ^GSPC has no
+    dividend data to adjust for, so this understates the true total return
+    of the S&P 500 if computed on ^GSPC directly.
+    """
+    return float(close.iloc[-1] / close.iloc[0] - 1)
+
+
+def annualized_return(close: pd.Series, trading_days_per_year: int = 252) -> float:
+    years = len(close) / trading_days_per_year
+    return float((close.iloc[-1] / close.iloc[0]) ** (1 / years) - 1)
