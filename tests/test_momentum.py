@@ -1,0 +1,104 @@
+"""Verify the momentum/position-sizing math against synthetic data with known answers.
+
+These aren't testing a strategy's performance — they're testing that the
+formulas (exponential regression, ATR, target weight) compute exactly what
+Clenow's "Stocks on the Move" defines them to compute.
+"""
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from absolentum.data.momentum_demo import exponential_regression, momentum_12_1, target_weight, trailing_return
+from absolentum.data.prices import average_true_range
+
+
+def test_exponential_regression_recovers_exact_growth_rate():
+    """A pure, noise-free exponential series should fit perfectly (R^2 = 1)
+    and the slope should exactly match the known daily growth rate."""
+    daily_rate = 0.0015
+    n_days = 120
+    close = pd.Series(100.0 * (1 + daily_rate) ** np.arange(n_days))
+
+    result = exponential_regression(close, lookback=90)
+
+    assert result["r_squared"] == pytest.approx(1.0, abs=1e-9)
+    assert result["daily_log_slope"] == pytest.approx(np.log(1 + daily_rate), abs=1e-9)
+
+    expected_annualized_pct = ((1 + daily_rate) ** 252 - 1) * 100
+    assert result["annualized_slope_pct"] == pytest.approx(expected_annualized_pct, rel=1e-6)
+
+
+def test_exponential_regression_detects_downtrend():
+    daily_rate = -0.001
+    close = pd.Series(100.0 * (1 + daily_rate) ** np.arange(100))
+
+    result = exponential_regression(close, lookback=90)
+
+    assert result["daily_log_slope"] < 0
+    assert result["annualized_slope_pct"] < 0
+    assert result["momentum_score"] < 0
+
+
+def test_exponential_regression_noisy_trend_has_lower_r_squared():
+    rng = np.random.default_rng(42)
+    daily_rate = 0.001
+    clean = 100.0 * (1 + daily_rate) ** np.arange(100)
+    noisy = pd.Series(clean * (1 + rng.normal(0, 0.02, size=100)))
+
+    clean_result = exponential_regression(pd.Series(clean), lookback=90)
+    noisy_result = exponential_regression(noisy, lookback=90)
+
+    assert noisy_result["r_squared"] < clean_result["r_squared"]
+    assert 0 < noisy_result["r_squared"] < 1
+
+
+def test_exponential_regression_returns_none_when_insufficient_history():
+    close = pd.Series(100.0 * 1.001 ** np.arange(30))
+    assert exponential_regression(close, lookback=90) is None
+
+
+def test_trailing_return_known_value():
+    close = pd.Series([100.0] * 10 + [110.0])  # 11 points, last return vs. 10 days ago
+    assert trailing_return(close, 10) == pytest.approx(0.10)
+
+
+def test_momentum_12_1_skips_the_most_recent_month():
+    close = pd.Series(np.linspace(100, 200, 300))
+    result = momentum_12_1(close)
+    expected = close.iloc[-22] / close.iloc[-253] - 1
+    assert result == pytest.approx(expected)
+
+
+def test_average_true_range_on_constant_daily_range():
+    """If the high-low range is a constant C every day and price doesn't gap,
+    true range is C every day, so the N-day average should also be exactly C."""
+    n_days = 40
+    mid = pd.Series(np.full(n_days, 100.0))
+    data = pd.DataFrame(
+        {
+            "Open": mid,
+            "High": mid + 1.0,
+            "Low": mid - 1.0,
+            "Close": mid,
+            "Volume": np.full(n_days, 1_000_000),
+        }
+    )
+
+    atr = average_true_range(data, period=20)
+
+    assert atr.iloc[-1] == pytest.approx(2.0)
+
+
+def test_target_weight_implies_risk_factor_exactly():
+    """target_weight is derived so that weight * (atr / price) == risk_factor."""
+    price, atr, risk_factor = 273.50, 8.90, 0.001
+    weight = target_weight(price, atr, risk_factor)
+    assert weight * atr / price == pytest.approx(risk_factor)
+
+
+def test_target_weight_is_lower_for_higher_relative_volatility():
+    price = 100.0
+    low_vol_weight = target_weight(price, atr=1.0)
+    high_vol_weight = target_weight(price, atr=5.0)
+    assert high_vol_weight < low_vol_weight

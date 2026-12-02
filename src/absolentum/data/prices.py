@@ -19,3 +19,17 @@ def save_raw_prices(ticker: str, data: pd.DataFrame) -> Path:
     path = RAW_DATA_DIR / f"{ticker.lstrip('^')}.csv"
     data.to_csv(path)
     return path
+
+
+def average_true_range(data: pd.DataFrame, period: int = 20) -> pd.Series:
+    """N-day simple average of the daily true range, as used in "Stocks on the Move"."""
+    prev_close = data["Close"].shift(1)
+    true_range = pd.concat(
+        [
+            data["High"] - data["Low"],
+            (data["High"] - prev_close).abs(),
+            (data["Low"] - prev_close).abs(),
+        ],
+        axis=1,
+    ).max(axis=1)
+    return true_range.rolling(period).mean()

@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import linregress
 
-from absolentum.data.prices import fetch_daily_prices, save_raw_prices
+from absolentum.data.prices import average_true_range, fetch_daily_prices, save_raw_prices
 
 TICKERS = {
     "^GSPC": "S&P 500",
@@ -41,20 +41,6 @@ def momentum_12_1(close: pd.Series) -> float | None:
     if len(close) <= 252:
         return None
     return float(close.iloc[-22] / close.iloc[-253] - 1)
-
-
-def average_true_range(data: pd.DataFrame, period: int = ATR_PERIOD) -> pd.Series:
-    """N-day simple average of the daily true range, as used in "Stocks on the Move"."""
-    prev_close = data["Close"].shift(1)
-    true_range = pd.concat(
-        [
-            data["High"] - data["Low"],
-            (data["High"] - prev_close).abs(),
-            (data["Low"] - prev_close).abs(),
-        ],
-        axis=1,
-    ).max(axis=1)
-    return true_range.rolling(period).mean()
 
 
 def target_weight(price: float, atr: float, risk_factor: float = RISK_FACTOR) -> float:
@@ -107,7 +93,7 @@ def main():
 
         close = data["Close"]
         latest_price = float(close.iloc[-1])
-        latest_atr = float(average_true_range(data).iloc[-1])
+        latest_atr = float(average_true_range(data, ATR_PERIOD).iloc[-1])
 
         scores[label] = {
             **{window: trailing_return(close, days) for window, days in LOOKBACKS_TRADING_DAYS.items()},
