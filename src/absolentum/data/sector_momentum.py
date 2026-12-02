@@ -1,4 +1,4 @@
-"""Apply the Clenow momentum toolkit to the 12 State Street sector SPDR ETFs.
+"""Apply the Clenow momentum toolkit to the 11 State Street sector SPDR ETFs.
 
 Run with: python -m absolentum.data.sector_momentum
 Saves raw daily OHLCV to data/raw/ and prints, per ETF, the ATR-adjusted
@@ -30,7 +30,6 @@ TICKERS = {
     "XLB": "Materials",
     "XLRE": "Real Estate",
     "XLK": "Technology",
-    "XLSR": "US Sector Rotation",
     "XLU": "Utilities",
 }
 
