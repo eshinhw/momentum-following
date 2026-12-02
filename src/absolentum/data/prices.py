@@ -51,6 +51,15 @@ def annualized_return(close: pd.Series, trading_days_per_year: int = 252) -> flo
     return float((close.iloc[-1] / close.iloc[0]) ** (1 / years) - 1)
 
 
+def is_bull_market(close: pd.Series, period: int = 200) -> bool:
+    """Clenow's market regime filter: the broad market is in an uptrend
+    (and new positions are allowed) when its latest close is above its
+    own `period`-day simple moving average.
+    """
+    sma = close.rolling(period).mean()
+    return bool(close.iloc[-1] > sma.iloc[-1])
+
+
 def risk_parity_weights(atr_pct: dict[str, float]) -> dict[str, float]:
     """Normalize inverse-volatility weights so a basket sums to 100%.
 

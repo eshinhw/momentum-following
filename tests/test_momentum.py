@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from absolentum.data.momentum_demo import exponential_regression, momentum_12_1, target_weight, trailing_return
-from absolentum.data.prices import average_true_range
+from absolentum.data.prices import average_true_range, is_bull_market
 
 
 def test_exponential_regression_recovers_exact_growth_rate():
@@ -102,3 +102,14 @@ def test_target_weight_is_lower_for_higher_relative_volatility():
     low_vol_weight = target_weight(price, atr=1.0)
     high_vol_weight = target_weight(price, atr=5.0)
     assert high_vol_weight < low_vol_weight
+
+
+def test_is_bull_market_true_for_uptrend():
+    """An uptrending series sits above its own trailing average by construction."""
+    close = pd.Series(np.linspace(100, 200, 250))
+    assert is_bull_market(close, period=50) is True
+
+
+def test_is_bull_market_false_for_downtrend():
+    close = pd.Series(np.linspace(200, 100, 250))
+    assert is_bull_market(close, period=50) is False

@@ -310,6 +310,14 @@ th {
   overflow-x: auto;
 }
 
+.regime-bull {
+  color: var(--accent);
+}
+
+.regime-bear {
+  color: var(--text-muted);
+}
+
 #sector-table tbody tr.is-selected {
   background: var(--accent-soft);
 }

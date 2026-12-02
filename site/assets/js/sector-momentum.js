@@ -33,15 +33,16 @@ function allocationRow(label, weight, isCash) {
   return row;
 }
 
-function renderAllocation(containerEl, sectors, cashFraction) {
+function renderAllocation(containerEl, sectors, cashFraction, isBull) {
   containerEl.innerHTML = "";
-  const selected = sectors.filter((sector) => sector.qualifies);
+  const allocated = sectors.filter((sector) => sector.allocation_weight > 0);
 
-  for (const sector of selected) {
+  for (const sector of allocated) {
     containerEl.appendChild(allocationRow(sector.label, sector.allocation_weight, false));
   }
-  if (cashFraction > 0 || selected.length === 0) {
-    containerEl.appendChild(allocationRow("Cash (unfilled slots)", cashFraction, true));
+  const cashLabel = isBull ? "Cash (unfilled slots)" : "Cash (bear market — no new positions)";
+  if (cashFraction > 0 || allocated.length === 0) {
+    containerEl.appendChild(allocationRow(cashLabel, cashFraction, true));
   }
 }
 
@@ -58,8 +59,15 @@ async function loadSectorMomentum() {
       `all 11 sector SPDRs. Top ${data.top_k} slots, qualified by momentum score > 0 (${qualifiedCount} qualify today). ` +
       `Risk factor ${(data.risk_factor * 100).toFixed(2)}% per ATR move. Generated ${new Date(data.generated_at).toLocaleString()}.`;
 
+    const market = data.market_regime;
+    const regimeEl = document.getElementById("market-regime");
+    regimeEl.textContent = market.is_bull
+      ? `Bull market — ${market.ticker} $${market.price.toFixed(2)} > ${market.sma_period}d SMA $${market.sma.toFixed(2)}`
+      : `Bear market — ${market.ticker} $${market.price.toFixed(2)} < ${market.sma_period}d SMA $${market.sma.toFixed(2)}, no new positions`;
+    regimeEl.className = "result-period " + (market.is_bull ? "regime-bull" : "regime-bear");
+
     renderSectorTable(document.getElementById("sector-table-body"), data.sectors);
-    renderAllocation(document.getElementById("allocation-list"), data.sectors, data.cash_fraction);
+    renderAllocation(document.getElementById("allocation-list"), data.sectors, data.cash_fraction, market.is_bull);
   } catch (err) {
     metaEl.textContent = "Sector rotation results are not available yet.";
     console.error(err);

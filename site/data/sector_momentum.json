@@ -1,8 +1,15 @@
 {
-  "generated_at": "2026-12-02T19:10:16Z",
+  "generated_at": "2026-12-02T21:35:27Z",
   "risk_factor": 0.001,
   "top_k": 4,
   "regression_lookback_days": 90,
+  "market_regime": {
+    "ticker": "SPY",
+    "price": 739.0499877929688,
+    "sma_period": 200,
+    "sma": 731.5783074951172,
+    "is_bull": true
+  },
   "cash_fraction": 0.0,
   "sectors": [
     {

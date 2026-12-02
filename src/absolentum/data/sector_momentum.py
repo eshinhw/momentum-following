@@ -11,6 +11,12 @@ an absolute-momentum filter (momentum score must be positive) before
 ranking, and `allocate_weights` gives each of TOP_K slots an equal risk
 budget: unfilled slots (fewer than TOP_K sectors qualify) are left as
 cash rather than concentrated into the few that do.
+
+A market-level regime filter sits on top of that: new positions are only
+taken while the S&P 500 (via SPY) is above its own 200-day SMA. Below it,
+the whole allocation goes to cash regardless of individual sector scores —
+Clenow's rule that a strong sector isn't worth buying into during a broad
+bear market.
 """
 
 import json
@@ -26,7 +32,13 @@ from absolentum.data.momentum_demo import (
     exponential_regression,
     target_weight,
 )
-from absolentum.data.prices import average_true_range, fetch_daily_prices, risk_parity_weights, save_raw_prices
+from absolentum.data.prices import (
+    average_true_range,
+    fetch_daily_prices,
+    is_bull_market,
+    risk_parity_weights,
+    save_raw_prices,
+)
 
 TICKERS = {
     "XLC": "Communication Services",
@@ -44,6 +56,9 @@ TICKERS = {
 
 TOP_K = 4
 REGRESSION_LOOKBACK_DAYS = 90
+
+MARKET_TICKER = "SPY"
+MARKET_SMA_PERIOD = 200
 
 OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "sector_momentum.json"
 
@@ -78,11 +93,12 @@ def _safe_float(value) -> float | None:
 
 def build_json_payload(
     table: pd.DataFrame,
-    selected: pd.DataFrame,
+    qualifying: pd.DataFrame,
     weights: dict[str, float],
     cash_fraction: float,
+    market: dict,
 ) -> dict:
-    qualified_labels = set(selected.index)
+    qualified_labels = set(qualifying.index)
     sectors = []
     for label, row in table.iterrows():
         sectors.append(
@@ -105,6 +121,7 @@ def build_json_payload(
         "risk_factor": RISK_FACTOR,
         "top_k": TOP_K,
         "regression_lookback_days": REGRESSION_LOOKBACK_DAYS,
+        "market_regime": market,
         "cash_fraction": cash_fraction,
         "sectors": sectors,
     }
@@ -142,6 +159,12 @@ def main():
     table.index.name = None
     table = table.sort_values("Momentum Score", ascending=False, na_position="last")
 
+    market_data = fetch_daily_prices(MARKET_TICKER, START, end)
+    market_close = market_data["Close"]
+    market_price = float(market_close.iloc[-1])
+    market_sma = float(market_close.rolling(MARKET_SMA_PERIOD).mean().iloc[-1])
+    bull = is_bull_market(market_close, MARKET_SMA_PERIOD)
+
     print(f"\nRisk factor: {RISK_FACTOR:.2%} per ATR move  |  regression lookback: {REGRESSION_LOOKBACK_DAYS} trading days\n")
 
     display = table.copy()
@@ -158,18 +181,34 @@ def main():
     display["Target Weight"] = display["Target Weight"].map(lambda x: f"{x:.2%}")
     print(display.to_string())
 
-    selected = qualify_and_rank(table)
-    weights, cash_fraction = allocate_weights(selected)
+    regime_label = "BULL" if bull else "BEAR"
+    print(
+        f"\nMarket regime ({MARKET_TICKER} vs {MARKET_SMA_PERIOD}-day SMA): {regime_label} "
+        f"(price ${market_price:,.2f} vs SMA ${market_sma:,.2f})"
+    )
+
+    qualifying = qualify_and_rank(table)
+    allocated = qualifying if bull else qualifying.iloc[0:0]
+    weights, cash_fraction = allocate_weights(allocated)
 
     print(f"\nAllocation (top {TOP_K}, qualified by momentum score > 0):")
-    if not weights:
+    if not bull:
+        print("  Bear market — no new positions. 100% cash.")
+    elif not weights:
         print("  No sector qualifies — 100% cash.")
     else:
-        for label in selected.index:
+        for label in allocated.index:
             print(f"  {label:<24} {weights[label]:.1%}")
         print(f"  {'Cash (unfilled slots)':<24} {cash_fraction:.1%}")
 
-    payload = build_json_payload(table, selected, weights, cash_fraction)
+    market = {
+        "ticker": MARKET_TICKER,
+        "price": market_price,
+        "sma_period": MARKET_SMA_PERIOD,
+        "sma": market_sma,
+        "is_bull": bull,
+    }
+    payload = build_json_payload(table, qualifying, weights, cash_fraction, market)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(json.dumps(payload, indent=2))
     print(f"\nWrote {OUTPUT_PATH}")
