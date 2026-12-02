@@ -3,7 +3,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "tradingarx"
+name = "absolentum"
 version = "0.1.0"
 description = "Systematic trading strategy research platform"
 readme = "README.md"
@@ -23,4 +23,4 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/tradingarx"]
+packages = ["src/absolentum"]
