@@ -306,6 +306,63 @@ th {
   color: var(--text);
 }
 
+.table-scroll {
+  overflow-x: auto;
+}
+
+#sector-table tbody tr.is-selected {
+  background: var(--accent-soft);
+}
+
+.allocation-list {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.allocation-row {
+  display: grid;
+  grid-template-columns: 180px 1fr 56px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.88rem;
+}
+
+.allocation-label {
+  color: var(--text);
+}
+
+.allocation-bar-track {
+  display: block;
+  height: 8px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.allocation-bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.allocation-row.is-cash .allocation-label,
+.allocation-row.is-cash .allocation-pct {
+  color: var(--text-muted);
+}
+
+.allocation-row.is-cash .allocation-bar-fill {
+  background: var(--text-muted);
+}
+
+.allocation-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
 footer {
   border-top: 1px solid var(--border);
   padding: 24px 0;
@@ -341,5 +398,11 @@ footer {
 
   .nav {
     position: relative;
+  }
+
+  .allocation-row {
+    grid-template-columns: 110px 1fr 48px;
+    gap: 8px;
+    font-size: 0.82rem;
   }
 }

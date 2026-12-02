@@ -26,6 +26,9 @@ jobs:
       - name: Run strategy pipeline
         run: python -m absolentum.backtest.run_sma_crossover
 
+      - name: Run sector momentum pipeline
+        run: python -m absolentum.data.sector_momentum
+
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
