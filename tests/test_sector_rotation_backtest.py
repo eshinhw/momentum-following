@@ -57,6 +57,21 @@ def test_select_rebalance_dates_picks_month_ends():
         assert later_same_month.empty
 
 
+def test_select_rebalance_dates_weekly_picks_week_ends():
+    dates = pd.bdate_range("2020-01-01", periods=400)
+    rebalance_dates = select_rebalance_dates(dates, min_history=MIN_HISTORY_DAYS, freq="weekly")
+
+    iso = dates.isocalendar()
+    for date in rebalance_dates:
+        year, week = iso.loc[date, "year"], iso.loc[date, "week"]
+        later_same_week = dates[(iso["year"] == year) & (iso["week"] == week) & (dates > date)]
+        assert later_same_week.empty
+
+    # Weekly rebalances should be far more frequent than monthly ones.
+    monthly = select_rebalance_dates(dates, min_history=MIN_HISTORY_DAYS, freq="monthly")
+    assert len(rebalance_dates) > len(monthly)
+
+
 def test_compute_metrics_matches_closed_form_for_constant_growth():
     daily_rate = 0.001
     n_days = 253  # 252 trading days of growth => exactly 1 year
@@ -87,6 +102,16 @@ def test_backtest_allocates_when_sectors_and_market_both_trend_up():
     assert strategy.iloc[-1] > strategy.iloc[0]
     assert all(entry["is_bull"] for entry in weight_history)
     assert all(entry["weights"] for entry in weight_history)
+
+
+def test_backtest_with_k_1_holds_only_the_top_sector():
+    ohlcv = _universe(sector_rate=0.0015, market_rate=0.0008)
+    rebalance_dates = select_rebalance_dates(ohlcv[MARKET_TICKER].index)
+
+    _strategy, _benchmark, weight_history = run_backtest(ohlcv, rebalance_dates, k=1)
+
+    assert all(len(entry["weights"]) == 1 for entry in weight_history)
+    assert all(entry["cash_fraction"] == pytest.approx(0.0) for entry in weight_history)
 
 
 def test_backtest_stays_in_cash_through_a_bear_market():

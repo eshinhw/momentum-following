@@ -1,15 +1,17 @@
 """Historical backtest of the sector rotation strategy.
 
-Run with: python -m absolentum.backtest.sector_rotation
-Rebalances monthly: on each month-end trading day, recomputes momentum
-scores, ATR, and the SPY regime filter using only price data available
-through that date, derives the qualify-then-rank allocation (see
+Run with: python -m absolentum.backtest.sector_rotation [--freq monthly|weekly] [--k N]
+On each rebalance date (the last trading day of each calendar month, or
+each ISO week, per --freq), recomputes momentum scores, ATR, and the SPY
+regime filter using only price data available through that date, derives
+the qualify-then-rank allocation over the top --k sectors (see
 `absolentum.data.sector_momentum`), and holds those weights at a constant
 mix (equivalent to rebalancing daily back to target) until the next
 rebalance date. Cash is assumed to earn 0%. Benchmarked against buy-and-hold
 SPY over the same window. Writes site/data/sector_rotation_backtest.json.
 """
 
+import argparse
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -23,6 +25,7 @@ from absolentum.data.sector_momentum import (
     MARKET_SMA_PERIOD,
     MARKET_TICKER,
     REGRESSION_LOOKBACK_DAYS,
+    TOP_K,
     TICKERS,
     allocate_weights,
     qualify_and_rank,
@@ -35,12 +38,23 @@ STARTING_VALUE = 100.0
 OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "sector_rotation_backtest.json"
 
 
-def select_rebalance_dates(index: pd.DatetimeIndex, min_history: int = MIN_HISTORY_DAYS) -> list[pd.Timestamp]:
-    """The last trading day of each calendar month in `index`, once at least
-    `min_history` trading days of prior history are available.
+def select_rebalance_dates(
+    index: pd.DatetimeIndex, min_history: int = MIN_HISTORY_DAYS, freq: str = "monthly"
+) -> list[pd.Timestamp]:
+    """The last trading day of each calendar month (freq="monthly") or each
+    ISO week (freq="weekly") in `index`, once at least `min_history` trading
+    days of prior history are available.
     """
-    month_ends = pd.Series(index, index=index).groupby([index.year, index.month]).max().tolist()
-    return [date for date in month_ends if index.get_loc(date) + 1 >= min_history]
+    if freq == "monthly":
+        group_keys = [index.year, index.month]
+    elif freq == "weekly":
+        iso = index.isocalendar()
+        group_keys = [iso["year"], iso["week"]]
+    else:
+        raise ValueError(f"unsupported freq: {freq!r} (expected 'monthly' or 'weekly')")
+
+    period_ends = pd.Series(index, index=index).groupby(group_keys).max().tolist()
+    return [date for date in period_ends if index.get_loc(date) + 1 >= min_history]
 
 
 def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> tuple[pd.DataFrame, bool]:
@@ -75,7 +89,7 @@ def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> tupl
 
 
 def run_backtest(
-    ohlcv: dict[str, pd.DataFrame], rebalance_dates: list[pd.Timestamp]
+    ohlcv: dict[str, pd.DataFrame], rebalance_dates: list[pd.Timestamp], k: int = TOP_K
 ) -> tuple[pd.Series, pd.Series, list[dict]]:
     """Simulate the strategy and a SPY buy-and-hold benchmark over the same dates.
 
@@ -91,9 +105,9 @@ def run_backtest(
 
     for i, reb_date in enumerate(rebalance_dates):
         table, bull = compute_snapshot(ohlcv, reb_date)
-        qualifying = qualify_and_rank(table)
+        qualifying = qualify_and_rank(table, k=k)
         allocated = qualifying if bull else qualifying.iloc[0:0]
-        weights, cash_fraction = allocate_weights(allocated)
+        weights, cash_fraction = allocate_weights(allocated, k=k)
         ticker_weights = {table.loc[label, "Ticker"]: weight for label, weight in weights.items()}
 
         weight_history.append(
@@ -135,10 +149,13 @@ def compute_metrics(equity: pd.Series, trading_days_per_year: int = 252) -> dict
     }
 
 
-def build_json_payload(strategy: pd.Series, benchmark: pd.Series, weight_history: list[dict]) -> dict:
+def build_json_payload(
+    strategy: pd.Series, benchmark: pd.Series, weight_history: list[dict], freq: str, k: int
+) -> dict:
     return {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "rebalance_frequency": "monthly",
+        "rebalance_frequency": freq,
+        "top_k": k,
         "period": {
             "start": strategy.index.min().strftime("%Y-%m-%d"),
             "end": strategy.index.max().strftime("%Y-%m-%d"),
@@ -162,6 +179,11 @@ def build_json_payload(strategy: pd.Series, benchmark: pd.Series, weight_history
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--freq", choices=["monthly", "weekly"], default="monthly")
+    parser.add_argument("--k", type=int, default=TOP_K)
+    args = parser.parse_args()
+
     end = datetime.today().strftime("%Y-%m-%d")
     ohlcv = {}
     for ticker in [*TICKERS, MARKET_TICKER]:
@@ -169,17 +191,20 @@ def main():
         ohlcv[ticker] = data
         print(f"{ticker}: {len(data)} rows fetched")
 
-    rebalance_dates = select_rebalance_dates(ohlcv[MARKET_TICKER].index)
-    print(f"\n{len(rebalance_dates)} monthly rebalances from {rebalance_dates[0].date()} to {rebalance_dates[-1].date()}")
+    rebalance_dates = select_rebalance_dates(ohlcv[MARKET_TICKER].index, freq=args.freq)
+    print(
+        f"\n{len(rebalance_dates)} {args.freq} rebalances (top {args.k}) "
+        f"from {rebalance_dates[0].date()} to {rebalance_dates[-1].date()}"
+    )
 
-    strategy, benchmark, weight_history = run_backtest(ohlcv, rebalance_dates)
+    strategy, benchmark, weight_history = run_backtest(ohlcv, rebalance_dates, k=args.k)
 
     strategy_metrics = compute_metrics(strategy)
     benchmark_metrics = compute_metrics(benchmark)
     print("\nStrategy:  ", strategy_metrics)
     print("Benchmark: ", benchmark_metrics)
 
-    payload = build_json_payload(strategy, benchmark, weight_history)
+    payload = build_json_payload(strategy, benchmark, weight_history, freq=args.freq, k=args.k)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(json.dumps(payload, indent=2))
     print(f"\nWrote {OUTPUT_PATH}")
