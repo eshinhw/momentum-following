@@ -306,6 +306,36 @@ th {
   color: var(--text);
 }
 
+#rotation-backtest-metrics td {
+  text-align: right;
+}
+
+#rotation-backtest-metrics td:first-child {
+  text-align: left;
+  color: var(--text-muted);
+}
+
+.chart-legend {
+  display: flex;
+  gap: 20px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin: 4px 0 16px;
+}
+
+.chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
 .table-scroll {
   overflow-x: auto;
 }

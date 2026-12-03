@@ -29,6 +29,9 @@ jobs:
       - name: Run sector momentum pipeline
         run: python -m absolentum.data.sector_momentum
 
+      - name: Run sector rotation backtest
+        run: python -m absolentum.backtest.sector_rotation
+
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"

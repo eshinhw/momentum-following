@@ -107,6 +107,22 @@
         </div>
         <div class="allocation-list" id="allocation-list"></div>
       </div>
+
+      <div class="result-block">
+        <div class="result-block-header">
+          <h3>Historical backtest <span class="tag tag-muted">Monthly rebalance</span></h3>
+          <span class="result-period" id="rotation-backtest-period"></span>
+        </div>
+        <p class="page-intro" id="rotation-backtest-meta" style="margin-bottom: 16px;">Loading backtest results&hellip;</p>
+        <div class="chart" id="rotation-backtest-chart"></div>
+        <div class="chart-legend">
+          <span><span class="legend-dot" style="background: #ff6b4a;"></span>Strategy</span>
+          <span><span class="legend-dot" style="background: #60a5fa;"></span>SPY buy &amp; hold</span>
+        </div>
+        <div class="table-scroll">
+          <table class="metrics-table" id="rotation-backtest-metrics"></table>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -118,5 +134,6 @@
   <script src="assets/js/nav.js"></script>
   <script src="assets/js/strategy-results.js"></script>
   <script src="assets/js/sector-momentum.js"></script>
+  <script src="assets/js/sector-rotation-backtest.js"></script>
 </body>
 </html>
