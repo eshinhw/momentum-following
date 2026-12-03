@@ -348,6 +348,17 @@ th {
   color: var(--text-muted);
 }
 
+.trend-pass {
+  color: var(--accent);
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+.trend-fail {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
 #sector-table tbody tr.is-selected {
   background: var(--accent-soft);
 }

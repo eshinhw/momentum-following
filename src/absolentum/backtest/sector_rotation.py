@@ -2,10 +2,11 @@
 
 Run with: python -m absolentum.backtest.sector_rotation [--freq monthly|weekly] [--k N]
 On each rebalance date (the last trading day of each calendar month, or
-each ISO week, per --freq), recomputes momentum scores, ATR, and the SPY
-regime filter using only price data available through that date, derives
-the qualify-then-rank allocation over the top --k sectors (see
-`absolentum.data.sector_momentum`), and holds those weights at a constant
+each ISO week, per --freq), recomputes momentum scores, ATR, the dual-SMA
+trend filter, and the SPY regime filter using only price data available
+through that date, derives the qualify-then-rank allocation over the top
+--k sectors (see `absolentum.data.sector_momentum`), and holds those weights
+at a constant
 mix (equivalent to rebalancing daily back to target) until the next
 rebalance date. Cash is assumed to earn 0%. Benchmarked against buy-and-hold
 SPY over the same window. Writes site/data/sector_rotation_backtest.json.
@@ -20,12 +21,14 @@ import numpy as np
 import pandas as pd
 
 from absolentum.data.momentum_demo import ATR_PERIOD, exponential_regression
-from absolentum.data.prices import average_true_range, fetch_daily_prices, is_bull_market
+from absolentum.data.prices import average_true_range, fetch_daily_prices, is_bull_market, passes_trend_filter
 from absolentum.data.sector_momentum import (
     MARKET_SMA_PERIOD,
     MARKET_TICKER,
     REGRESSION_LOOKBACK_DAYS,
     TOP_K,
+    TREND_LONG_PERIOD,
+    TREND_SHORT_PERIOD,
     TICKERS,
     allocate_weights,
     qualify_and_rank,
@@ -70,6 +73,7 @@ def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> tupl
         if pd.isna(atr) or atr <= 0:
             continue
         reg = exponential_regression(close, lookback=REGRESSION_LOOKBACK_DAYS)
+        trend_ok = passes_trend_filter(close, TREND_SHORT_PERIOD, TREND_LONG_PERIOD)
         records.append(
             {
                 "Label": label,
@@ -77,10 +81,11 @@ def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> tupl
                 "Price": price,
                 "ATR": atr,
                 "Momentum Score": reg["momentum_score"] if reg else np.nan,
+                "Trend Filter": trend_ok,
             }
         )
 
-    columns = ["Ticker", "Price", "ATR", "Momentum Score"]
+    columns = ["Ticker", "Price", "ATR", "Momentum Score", "Trend Filter"]
     table = pd.DataFrame(records, columns=["Label", *columns]).set_index("Label") if records else pd.DataFrame(columns=columns)
 
     market_data = ohlcv[MARKET_TICKER].loc[:asof]

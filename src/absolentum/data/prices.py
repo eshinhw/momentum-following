@@ -60,6 +60,20 @@ def is_bull_market(close: pd.Series, period: int = 200) -> bool:
     return bool(close.iloc[-1] > sma.iloc[-1])
 
 
+def passes_trend_filter(close: pd.Series, short_period: int = 20, long_period: int = 50) -> bool:
+    """A dual-SMA trend filter: price above both SMAs, and the short SMA
+    above the long SMA — a stricter, more immediate uptrend check than the
+    momentum score alone, since it reacts to the asset's own recent price
+    structure rather than a 90-day regression fit.
+    """
+    if len(close) < long_period:
+        return False
+    short_sma = close.rolling(short_period).mean().iloc[-1]
+    long_sma = close.rolling(long_period).mean().iloc[-1]
+    price = close.iloc[-1]
+    return bool(price > short_sma and price > long_sma and short_sma > long_sma)
+
+
 def risk_parity_weights(atr_pct: dict[str, float]) -> dict[str, float]:
     """Normalize inverse-volatility weights so a basket sums to 100%.
 

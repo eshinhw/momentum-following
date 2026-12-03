@@ -17,6 +17,7 @@ def make_table(scores: dict[str, float], price: float = 100.0, atr: float = 2.0)
             "Price": {label: price for label in scores},
             "ATR": {label: atr for label in scores},
             "Momentum Score": scores,
+            "Trend Filter": {label: True for label in scores},
         }
     )
 
@@ -29,6 +30,15 @@ def test_qualify_and_rank_excludes_non_positive_scores():
 
 def test_qualify_and_rank_excludes_nan_scores():
     table = make_table({"A": 5.0, "B": float("nan")})
+    selected = qualify_and_rank(table, k=4)
+    assert set(selected.index) == {"A"}
+
+
+def test_qualify_and_rank_excludes_failed_trend_filter():
+    """A positive momentum score alone isn't enough: the dual-SMA trend
+    filter must also pass."""
+    table = make_table({"A": 5.0, "B": 4.0})
+    table.loc["B", "Trend Filter"] = False
     selected = qualify_and_rank(table, k=4)
     assert set(selected.index) == {"A"}
 
@@ -77,6 +87,7 @@ def test_allocate_weights_favors_lower_relative_volatility():
             "Price": {"LowVol": 100.0, "HighVol": 100.0},
             "ATR": {"LowVol": 1.0, "HighVol": 5.0},
             "Momentum Score": {"LowVol": 1.0, "HighVol": 2.0},
+            "Trend Filter": {"LowVol": True, "HighVol": True},
         }
     )
     selected = qualify_and_rank(table, k=2)

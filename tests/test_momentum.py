@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from absolentum.data.momentum_demo import exponential_regression, momentum_12_1, target_weight, trailing_return
-from absolentum.data.prices import average_true_range, is_bull_market
+from absolentum.data.prices import average_true_range, is_bull_market, passes_trend_filter
 
 
 def test_exponential_regression_recovers_exact_growth_rate():
@@ -113,3 +113,28 @@ def test_is_bull_market_true_for_uptrend():
 def test_is_bull_market_false_for_downtrend():
     close = pd.Series(np.linspace(200, 100, 250))
     assert is_bull_market(close, period=50) is False
+
+
+def test_passes_trend_filter_true_for_sustained_uptrend():
+    """A steady uptrend sits above both SMAs with the short SMA above the long one."""
+    close = pd.Series(np.linspace(100, 200, 100))
+    assert passes_trend_filter(close, short_period=20, long_period=50) is True
+
+
+def test_passes_trend_filter_false_for_sustained_downtrend():
+    close = pd.Series(np.linspace(200, 100, 100))
+    assert passes_trend_filter(close, short_period=20, long_period=50) is False
+
+
+def test_passes_trend_filter_false_after_a_recent_pullback():
+    """A long uptrend followed by a sharp recent drop fails on price-vs-short-SMA,
+    even though the short SMA may still sit above the long SMA."""
+    uptrend = np.linspace(100, 200, 80)
+    pullback = np.linspace(200, 150, 20)
+    close = pd.Series(np.concatenate([uptrend, pullback]))
+    assert passes_trend_filter(close, short_period=20, long_period=50) is False
+
+
+def test_passes_trend_filter_false_with_insufficient_history():
+    close = pd.Series(np.linspace(100, 110, 30))
+    assert passes_trend_filter(close, short_period=20, long_period=50) is False

@@ -7,10 +7,11 @@ site/data/sector_momentum.json for the Strategies page to render.
 
 With only 11 names, a flat top-N allocation would force capital into a
 losing sector whenever breadth is poor. Instead, `qualify_and_rank` applies
-an absolute-momentum filter (momentum score must be positive) before
-ranking, and `allocate_weights` gives each of TOP_K slots an equal risk
-budget: unfilled slots (fewer than TOP_K sectors qualify) are left as
-cash rather than concentrated into the few that do.
+an absolute-momentum filter (momentum score must be positive) and a dual-SMA
+trend filter (price above its 20- and 50-day SMA, with the 20-day above the
+50-day) before ranking, and `allocate_weights` gives each of TOP_K slots an
+equal risk budget: unfilled slots (fewer than TOP_K sectors qualify) are
+left as cash rather than concentrated into the few that do.
 
 A market-level regime filter sits on top of that: new positions are only
 taken while the S&P 500 (via SPY) is above its own 200-day SMA. Below it,
@@ -36,6 +37,7 @@ from absolentum.data.prices import (
     average_true_range,
     fetch_daily_prices,
     is_bull_market,
+    passes_trend_filter,
     risk_parity_weights,
     save_raw_prices,
 )
@@ -57,6 +59,9 @@ TICKERS = {
 TOP_K = 4
 REGRESSION_LOOKBACK_DAYS = 90
 
+TREND_SHORT_PERIOD = 20
+TREND_LONG_PERIOD = 50
+
 MARKET_TICKER = "SPY"
 MARKET_SMA_PERIOD = 200
 
@@ -64,12 +69,13 @@ OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "sector_mo
 
 
 def qualify_and_rank(table: pd.DataFrame, k: int = TOP_K) -> pd.DataFrame:
-    """Absolute-momentum filter (score > 0), then the top `k` by score.
+    """Absolute-momentum filter (score > 0) and dual-SMA trend filter, then
+    the top `k` by score.
 
     A NaN score (insufficient history) fails the `> 0` comparison and is
     excluded automatically.
     """
-    qualified = table[table["Momentum Score"] > 0]
+    qualified = table[(table["Momentum Score"] > 0) & table["Trend Filter"]]
     return qualified.sort_values("Momentum Score", ascending=False).head(k)
 
 
@@ -112,6 +118,7 @@ def build_json_payload(
                 "r_squared": _safe_float(row["R^2"]),
                 "momentum_score": _safe_float(row["Momentum Score"]),
                 "target_weight": _safe_float(row["Target Weight"]),
+                "trend_filter": bool(row["Trend Filter"]),
                 "qualifies": label in qualified_labels,
                 "allocation_weight": weights.get(label, 0.0),
             }
@@ -140,6 +147,7 @@ def main():
         price = float(close.iloc[-1])
         atr = float(average_true_range(data, ATR_PERIOD).iloc[-1])
         reg = exponential_regression(close, lookback=REGRESSION_LOOKBACK_DAYS)
+        trend_ok = passes_trend_filter(close, TREND_SHORT_PERIOD, TREND_LONG_PERIOD)
 
         records.append(
             {
@@ -152,6 +160,7 @@ def main():
                 "R^2": reg["r_squared"] if reg else None,
                 "Momentum Score": reg["momentum_score"] if reg else None,
                 "Target Weight": target_weight(price, atr, RISK_FACTOR),
+                "Trend Filter": trend_ok,
             }
         )
 
@@ -179,6 +188,7 @@ def main():
         lambda x: f"{x:+.1f}" if pd.notna(x) else "n/a"
     )
     display["Target Weight"] = display["Target Weight"].map(lambda x: f"{x:.2%}")
+    display["Trend Filter"] = display["Trend Filter"].map(lambda x: "PASS" if x else "fail")
     print(display.to_string())
 
     regime_label = "BULL" if bull else "BEAR"
@@ -191,7 +201,7 @@ def main():
     allocated = qualifying if bull else qualifying.iloc[0:0]
     weights, cash_fraction = allocate_weights(allocated)
 
-    print(f"\nAllocation (top {TOP_K}, qualified by momentum score > 0):")
+    print(f"\nAllocation (top {TOP_K}, qualified by momentum score > 0 and 20/50-day SMA trend filter):")
     if not bull:
         print("  Bear market — no new positions. 100% cash.")
     elif not weights:

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T21:35:27Z",
+  "generated_at": "2026-12-03T02:51:51Z",
   "risk_factor": 0.001,
   "top_k": 4,
   "regression_lookback_days": 90,
@@ -7,10 +7,10 @@
     "ticker": "SPY",
     "price": 739.0499877929688,
     "sma_period": 200,
-    "sma": 731.5783074951172,
+    "sma": 731.5783062744141,
     "is_bull": true
   },
-  "cash_fraction": 0.0,
+  "cash_fraction": 0.75,
   "sectors": [
     {
       "label": "Health Care",
@@ -22,8 +22,9 @@
       "r_squared": 0.6962005266041306,
       "momentum_score": 30.332522135699747,
       "target_weight": 0.048152922906979624,
-      "qualifies": true,
-      "allocation_weight": 0.2589926297363857
+      "trend_filter": false,
+      "qualifies": false,
+      "allocation_weight": 0.0
     },
     {
       "label": "Consumer Staples",
@@ -35,8 +36,9 @@
       "r_squared": 0.41966880857573907,
       "momentum_score": 11.709019157126098,
       "target_weight": 0.057146406927136705,
-      "qualifies": true,
-      "allocation_weight": 0.30736448208213457
+      "trend_filter": false,
+      "qualifies": false,
+      "allocation_weight": 0.0
     },
     {
       "label": "Energy",
@@ -48,8 +50,9 @@
       "r_squared": 0.21003367679686327,
       "momentum_score": 4.957100131012564,
       "target_weight": 0.04024880098658894,
-      "qualifies": true,
-      "allocation_weight": 0.2164799597189594
+      "trend_filter": false,
+      "qualifies": false,
+      "allocation_weight": 0.0
     },
     {
       "label": "Consumer Discretionary",
@@ -61,8 +64,9 @@
       "r_squared": 0.03638574438559343,
       "momentum_score": 0.20781827698059874,
       "target_weight": 0.040375781207184575,
+      "trend_filter": true,
       "qualifies": true,
-      "allocation_weight": 0.21716292846252036
+      "allocation_weight": 0.25
     },
     {
       "label": "Utilities",
@@ -74,6 +78,7 @@
       "r_squared": 0.0038191536951288907,
       "momentum_score": -0.00752464739063663,
       "target_weight": 0.07254546268500496,
+      "trend_filter": true,
       "qualifies": false,
       "allocation_weight": 0.0
     },
@@ -87,6 +92,7 @@
       "r_squared": 0.031151559949583386,
       "momentum_score": -0.13798303160195188,
       "target_weight": 0.04509376369373156,
+      "trend_filter": true,
       "qualifies": false,
       "allocation_weight": 0.0
     },
@@ -100,6 +106,7 @@
       "r_squared": 0.0384509527371437,
       "momentum_score": -0.17719598224843722,
       "target_weight": 0.05332081688185766,
+      "trend_filter": false,
       "qualifies": false,
       "allocation_weight": 0.0
     },
@@ -113,6 +120,7 @@
       "r_squared": 0.11529072506565893,
       "momentum_score": -1.1016614649427867,
       "target_weight": 0.06167349752784666,
+      "trend_filter": false,
       "qualifies": false,
       "allocation_weight": 0.0
     },
@@ -126,6 +134,7 @@
       "r_squared": 0.18794169134455443,
       "momentum_score": -4.557890543513194,
       "target_weight": 0.023475855451887587,
+      "trend_filter": false,
       "qualifies": false,
       "allocation_weight": 0.0
     },
@@ -139,6 +148,7 @@
       "r_squared": 0.3144327703158353,
       "momentum_score": -5.128673615308288,
       "target_weight": 0.04160035696928725,
+      "trend_filter": false,
       "qualifies": false,
       "allocation_weight": 0.0
     },
@@ -152,6 +162,7 @@
       "r_squared": 0.7472496875635871,
       "momentum_score": -21.219513326435383,
       "target_weight": 0.043712547177379886,
+      "trend_filter": false,
       "qualifies": false,
       "allocation_weight": 0.0
     }

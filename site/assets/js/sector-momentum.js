@@ -7,6 +7,9 @@ function renderSectorTable(tbodyEl, sectors) {
     const slope = sector.annualized_slope_pct === null ? "n/a" : `${sector.annualized_slope_pct >= 0 ? "+" : ""}${sector.annualized_slope_pct.toFixed(1)}%`;
     const rSquared = sector.r_squared === null ? "n/a" : sector.r_squared.toFixed(3);
     const momentum = sector.momentum_score === null ? "n/a" : `${sector.momentum_score >= 0 ? "+" : ""}${sector.momentum_score.toFixed(1)}`;
+    const trend = sector.trend_filter
+      ? `<span class="trend-pass">PASS</span>`
+      : `<span class="trend-fail">fail</span>`;
 
     row.innerHTML = `
       <td>${sector.label}</td>
@@ -16,6 +19,7 @@ function renderSectorTable(tbodyEl, sectors) {
       <td>${slope}</td>
       <td>${rSquared}</td>
       <td>${momentum}</td>
+      <td>${trend}</td>
       <td>${(sector.target_weight * 100).toFixed(2)}%</td>
     `;
     tbodyEl.appendChild(row);
@@ -56,7 +60,8 @@ async function loadSectorMomentum() {
     const qualifiedCount = data.sectors.filter((sector) => sector.qualifies).length;
     metaEl.textContent =
       `ATR-adjusted exponential regression (${data.regression_lookback_days}-day lookback) ranked across ` +
-      `all 11 sector SPDRs. Top ${data.top_k} slots, qualified by momentum score > 0 (${qualifiedCount} qualify today). ` +
+      `all 11 sector SPDRs. Top ${data.top_k} slots, qualified by momentum score > 0 and a 20/50-day SMA trend ` +
+      `filter (${qualifiedCount} qualify today). ` +
       `Risk factor ${(data.risk_factor * 100).toFixed(2)}% per ATR move. Generated ${new Date(data.generated_at).toLocaleString()}.`;
 
     const market = data.market_regime;
