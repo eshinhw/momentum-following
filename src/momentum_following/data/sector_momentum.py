@@ -1,6 +1,6 @@
 """Apply the Clenow momentum toolkit to the 11 State Street sector SPDR ETFs.
 
-Run with: python -m absolentum.data.sector_momentum
+Run with: python -m momentum_following.data.sector_momentum
 Saves raw daily OHLCV to data/raw/, prints the ranked momentum table and
 qualify-then-rank allocation to the console, and writes
 site/data/sector_momentum.json for the Strategies page to render.
@@ -26,14 +26,14 @@ from pathlib import Path
 
 import pandas as pd
 
-from absolentum.data.momentum_demo import (
+from momentum_following.data.momentum_demo import (
     ATR_PERIOD,
     RISK_FACTOR,
     START,
     exponential_regression,
     target_weight,
 )
-from absolentum.data.prices import (
+from momentum_following.data.prices import (
     average_true_range,
     fetch_daily_prices,
     is_bull_market,

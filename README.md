@@ -1,4 +1,4 @@
-# Absolentum
+# Momentum Following
 
 A systematic trading strategy research platform: data ingestion, strategy
 development, backtesting, and performance evaluation in one place.
@@ -6,7 +6,7 @@ development, backtesting, and performance evaluation in one place.
 ## Project layout
 
 ```
-src/absolentum/
+src/momentum_following/
     data/         market data ingestion and storage
     strategies/   signal and strategy definitions
     backtest/     backtesting engine and execution simulation
@@ -40,5 +40,5 @@ files in `site/data/`. Regenerate the sample SMA crossover strategy's
 results with:
 
 ```bash
-python -m absolentum.backtest.run_sma_crossover
+python -m momentum_following.backtest.run_sma_crossover
 ```

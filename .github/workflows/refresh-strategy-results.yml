@@ -24,13 +24,13 @@ jobs:
         run: pip install -e .
 
       - name: Run strategy pipeline
-        run: python -m absolentum.backtest.run_sma_crossover
+        run: python -m momentum_following.backtest.run_sma_crossover
 
       - name: Run sector momentum pipeline
-        run: python -m absolentum.data.sector_momentum
+        run: python -m momentum_following.data.sector_momentum
 
       - name: Run sector rotation backtest
-        run: python -m absolentum.backtest.sector_rotation
+        run: python -m momentum_following.backtest.sector_rotation
 
       - name: Commit and push if changed
         run: |

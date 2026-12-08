@@ -9,13 +9,13 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from absolentum.backtest.sector_rotation import (
+from momentum_following.backtest.sector_rotation import (
     MIN_HISTORY_DAYS,
     compute_metrics,
     run_backtest,
     select_rebalance_dates,
 )
-from absolentum.data.sector_momentum import MARKET_TICKER, TICKERS
+from momentum_following.data.sector_momentum import MARKET_TICKER, TICKERS
 
 
 def _synthetic_ohlcv(daily_rate: float, n_days: int = 400, start: str = "2020-01-01") -> pd.DataFrame:

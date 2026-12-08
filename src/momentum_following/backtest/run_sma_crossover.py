@@ -1,6 +1,6 @@
 """Generate backtest and forward-test results for the SMA crossover sample strategy.
 
-Run with: python -m absolentum.backtest.run_sma_crossover
+Run with: python -m momentum_following.backtest.run_sma_crossover
 Writes site/data/sma_crossover.json for the Strategies page to render.
 """
 
@@ -8,8 +8,8 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from absolentum.backtest.engine import fetch_price_history, run_backtest, summarize_run
-from absolentum.strategies.sma_crossover import SmaCrossover
+from momentum_following.backtest.engine import fetch_price_history, run_backtest, summarize_run
+from momentum_following.strategies.sma_crossover import SmaCrossover
 
 TICKER = "SPY"
 FULL_START = "2015-01-01"

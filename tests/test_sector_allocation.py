@@ -8,7 +8,7 @@ tables, not real sector data.
 import pandas as pd
 import pytest
 
-from absolentum.data.sector_momentum import allocate_weights, qualify_and_rank
+from momentum_following.data.sector_momentum import allocate_weights, qualify_and_rank
 
 
 def make_table(scores: dict[str, float], price: float = 100.0, atr: float = 2.0) -> pd.DataFrame:

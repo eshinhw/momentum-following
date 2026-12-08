@@ -9,8 +9,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from absolentum.data.momentum_demo import exponential_regression, momentum_12_1, target_weight, trailing_return
-from absolentum.data.prices import average_true_range, is_bull_market, passes_trend_filter
+from momentum_following.data.momentum_demo import exponential_regression, momentum_12_1, target_weight, trailing_return
+from momentum_following.data.prices import average_true_range, is_bull_market, passes_trend_filter
 
 
 def test_exponential_regression_recovers_exact_growth_rate():

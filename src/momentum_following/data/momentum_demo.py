@@ -1,6 +1,6 @@
 """Fetch daily price data for the S&P 500 and AAPL, and demo momentum calculations.
 
-Run with: python -m absolentum.data.momentum_demo
+Run with: python -m momentum_following.data.momentum_demo
 Saves raw daily OHLCV to data/raw/ and prints trailing-return momentum
 scores to the console.
 """
@@ -11,7 +11,11 @@ import numpy as np
 import pandas as pd
 from scipy.stats import linregress
 
-from absolentum.data.prices import average_true_range, fetch_daily_prices, save_raw_prices
+from momentum_following.data.prices import (
+    average_true_range,
+    fetch_daily_prices,
+    save_raw_prices,
+)
 
 TICKERS = {
     "^GSPC": "S&P 500",
@@ -43,7 +47,9 @@ def momentum_12_1(close: pd.Series) -> float | None:
     return float(close.iloc[-22] / close.iloc[-253] - 1)
 
 
-def target_weight(price: float, atr: float, risk_factor: float = RISK_FACTOR) -> float:
+def target_weight(
+    price: float, atr: float, risk_factor: float = RISK_FACTOR
+) -> float:
     """Clenow's volatility-parity position size, expressed as a % of the account.
 
     Sizes each position so that a single ATR move equals `risk_factor` of
@@ -53,7 +59,9 @@ def target_weight(price: float, atr: float, risk_factor: float = RISK_FACTOR) ->
     return risk_factor * price / atr
 
 
-def exponential_regression(close: pd.Series, lookback: int = 90) -> dict | None:
+def exponential_regression(
+    close: pd.Series, lookback: int = 90
+) -> dict | None:
     """Fit ln(price) ~ time over the trailing `lookback` trading days.
 
     This is the trend-following momentum score popularized by Andreas
@@ -96,7 +104,10 @@ def main():
         latest_atr = float(average_true_range(data, ATR_PERIOD).iloc[-1])
 
         scores[label] = {
-            **{window: trailing_return(close, days) for window, days in LOOKBACKS_TRADING_DAYS.items()},
+            **{
+                window: trailing_return(close, days)
+                for window, days in LOOKBACKS_TRADING_DAYS.items()
+            },
             "12-1m": momentum_12_1(close),
             "ATR": latest_atr,
             "Target Weight": target_weight(latest_price, latest_atr),
@@ -107,11 +118,17 @@ def main():
     table = pd.DataFrame(scores).T
     pct_cols = [*LOOKBACKS_TRADING_DAYS, "12-1m", "Target Weight"]
     for col in pct_cols:
-        table[col] = table[col].map(lambda x: f"{x:+.1%}" if x is not None else "n/a")
-    table["ATR"] = table["ATR"].map(lambda x: f"${x:.2f}" if x is not None else "n/a")
+        table[col] = table[col].map(
+            lambda x: f"{x:+.1%}" if x is not None else "n/a"
+        )
+    table["ATR"] = table["ATR"].map(
+        lambda x: f"${x:.2f}" if x is not None else "n/a"
+    )
     print(table)
 
-    print("\nExponential regression (trailing 90 trading days, ln(price) vs. time):")
+    print(
+        "\nExponential regression (trailing 90 trading days, ln(price) vs. time):"
+    )
     for label, reg in regressions.items():
         if reg is None:
             print(f"  {label}: not enough history")

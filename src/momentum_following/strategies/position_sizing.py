@@ -1,13 +1,13 @@
 """ATR-based position sizing for the traded book, following Clenow's "Stocks on the Move".
 
-Run with: python -m absolentum.strategies.position_sizing
+Run with: python -m momentum_following.strategies.position_sizing
 
 We don't trade the S&P 500 itself — it's a benchmark, not a position —
 so only AAPL gets sized here. The S&P 500's total return (via SPY, which
 reinvests dividends) is printed alongside it for context, not allocated.
 
 With a single traded name there's nothing to risk-parity-weight; see
-`absolentum.data.prices.risk_parity_weights()` (used by sector_momentum.py)
+`momentum_following.data.prices.risk_parity_weights()` (used by sector_momentum.py)
 for whenever a second name joins the book.
 """
 
@@ -16,8 +16,8 @@ from datetime import datetime
 
 import pandas as pd
 
-from absolentum.data.momentum_demo import ATR_PERIOD, RISK_FACTOR, START
-from absolentum.data.prices import annualized_return, average_true_range, fetch_daily_prices, total_return
+from momentum_following.data.momentum_demo import ATR_PERIOD, RISK_FACTOR, START
+from momentum_following.data.prices import annualized_return, average_true_range, fetch_daily_prices, total_return
 
 TICKERS = {
     "AAPL": "AAPL",

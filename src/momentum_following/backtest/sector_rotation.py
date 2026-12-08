@@ -1,11 +1,11 @@
 """Historical backtest of the sector rotation strategy.
 
-Run with: python -m absolentum.backtest.sector_rotation [--freq monthly|weekly] [--k N]
+Run with: python -m momentum_following.backtest.sector_rotation [--freq monthly|weekly] [--k N]
 On each rebalance date (the last trading day of each calendar month, or
 each ISO week, per --freq), recomputes momentum scores, ATR, the dual-SMA
 trend filter, and the SPY regime filter using only price data available
 through that date, derives the qualify-then-rank allocation over the top
---k sectors (see `absolentum.data.sector_momentum`), and holds those weights
+--k sectors (see `momentum_following.data.sector_momentum`), and holds those weights
 at a constant
 mix (equivalent to rebalancing daily back to target) until the next
 rebalance date. Cash is assumed to earn 0%. Benchmarked against buy-and-hold
@@ -20,9 +20,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from absolentum.data.momentum_demo import ATR_PERIOD, exponential_regression
-from absolentum.data.prices import average_true_range, fetch_daily_prices, is_bull_market, passes_trend_filter
-from absolentum.data.sector_momentum import (
+from momentum_following.data.momentum_demo import ATR_PERIOD, exponential_regression
+from momentum_following.data.prices import average_true_range, fetch_daily_prices, is_bull_market, passes_trend_filter
+from momentum_following.data.sector_momentum import (
     MARKET_SMA_PERIOD,
     MARKET_TICKER,
     REGRESSION_LOOKBACK_DAYS,
