@@ -24,56 +24,10 @@
   <main class="container">
     <h2>Strategies</h2>
     <p class="page-intro">
-      Every strategy on this platform is a variation on momentum —
-      judging an asset against its peers, against its own history, or
-      both.
+      Systematic rules, backtested and run on a schedule. Currently live:
+      Andreas Clenow's equity momentum methodology, applied to the
+      Nasdaq-100.
     </p>
-
-    <div class="card-grid">
-      <div class="card">
-        <span class="tag">Cross-sectional</span>
-        <h3>Relative momentum</h3>
-        <p>Ranks assets by recent relative performance and rotates into the strongest.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Time-series</span>
-        <h3>Trend following</h3>
-        <p>Takes long or short exposure based on the direction of an asset's own trend.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Absolute</span>
-        <h3>Absolute momentum</h3>
-        <p>Compares an asset's trailing return to a cash or risk-free benchmark, and exits entirely when that momentum turns negative.</p>
-      </div>
-      <div class="card">
-        <span class="tag">Dual</span>
-        <h3>Dual momentum</h3>
-        <p>Combines relative and absolute momentum: rotate into the strongest assets, but only hold them while their own momentum is positive.</p>
-      </div>
-    </div>
-
-    <section class="results" id="poc-results">
-      <h2>Proof of concept: SMA Crossover</h2>
-      <p class="page-intro" id="result-meta">Loading sample strategy results&hellip;</p>
-
-      <div class="result-block">
-        <div class="result-block-header">
-          <h3>Backtest <span class="tag">In-sample</span></h3>
-          <span class="result-period" id="backtest-period"></span>
-        </div>
-        <div class="chart" id="backtest-chart"></div>
-        <table class="metrics-table" id="backtest-metrics"></table>
-      </div>
-
-      <div class="result-block">
-        <div class="result-block-header">
-          <h3>Forward test <span class="tag">Out-of-sample</span></h3>
-          <span class="result-period" id="forward-period"></span>
-        </div>
-        <div class="chart" id="forward-chart"></div>
-        <table class="metrics-table" id="forward-metrics"></table>
-      </div>
-    </section>
 
     <section class="results" id="equity-momentum">
       <h2>Equity momentum: Nasdaq-100</h2>
@@ -138,7 +92,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
   <script src="assets/js/nav.js"></script>
-  <script src="assets/js/strategy-results.js"></script>
   <script src="assets/js/equity-momentum.js"></script>
   <script src="assets/js/equity-momentum-backtest.js"></script>
 </body>

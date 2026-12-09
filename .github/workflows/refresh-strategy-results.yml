@@ -31,9 +31,6 @@ jobs:
           restore-keys: |
             price-cache-
 
-      - name: Run strategy pipeline
-        run: python -m momentum_following.backtest.run_sma_crossover
-
       - name: Run equity momentum pipeline
         run: python -m momentum_following.data.equity_momentum
 

@@ -13,8 +13,6 @@ dependencies = [
     "numpy",
     "scipy",
     "yfinance",
-    "backtesting",
-    "quantstats",
     "requests",
     "python-dotenv",
     "duckdb",
