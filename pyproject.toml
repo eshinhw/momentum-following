@@ -15,6 +15,9 @@ dependencies = [
     "yfinance",
     "backtesting",
     "quantstats",
+    "requests",
+    "python-dotenv",
+    "duckdb",
 ]
 
 [project.optional-dependencies]
