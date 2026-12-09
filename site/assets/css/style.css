@@ -363,6 +363,79 @@ th {
   background: var(--accent-soft);
 }
 
+.table-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.table-search {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: 6px 10px;
+  font-size: 0.85rem;
+  min-width: 160px;
+}
+
+.table-search:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-label input {
+  accent-color: var(--accent);
+}
+
+.table-controls-count {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+#equity-table th[data-sort] {
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+#equity-table th[data-sort]:hover {
+  color: var(--text);
+}
+
+#equity-table th[data-sort]::after {
+  content: "";
+  display: inline-block;
+  width: 0.7em;
+  margin-left: 4px;
+  opacity: 0.5;
+}
+
+#equity-table th[data-sort].sort-asc::after {
+  content: "▲";
+  opacity: 1;
+  color: var(--accent);
+}
+
+#equity-table th[data-sort].sort-desc::after {
+  content: "▼";
+  opacity: 1;
+  color: var(--accent);
+}
+
 .allocation-list {
   margin-top: 16px;
   display: flex;

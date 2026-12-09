@@ -81,18 +81,24 @@
 
       <div class="result-block">
         <h3>Momentum ranking</h3>
+        <div class="table-controls">
+          <input type="search" id="equity-search" class="table-search" placeholder="Filter by ticker…" />
+          <label class="checkbox-label"><input type="checkbox" id="equity-filter-qualified" /> Qualified only</label>
+          <label class="checkbox-label"><input type="checkbox" id="equity-filter-allocated" /> Allocated only</label>
+          <span class="table-controls-count" id="equity-table-count"></span>
+        </div>
         <div class="table-scroll">
           <table id="equity-table">
             <thead>
               <tr>
-                <th>Ticker</th>
-                <th>Price</th>
-                <th>ATR %</th>
-                <th>Ann. slope</th>
-                <th>R²</th>
-                <th>Momentum score</th>
-                <th>Gap filter</th>
-                <th>Target weight</th>
+                <th data-sort="ticker" data-sort-dir="asc">Ticker</th>
+                <th data-sort="price" data-sort-dir="desc">Price</th>
+                <th data-sort="atr_pct" data-sort-dir="asc">ATR %</th>
+                <th data-sort="annualized_slope_pct" data-sort-dir="desc">Ann. slope</th>
+                <th data-sort="r_squared" data-sort-dir="desc">R²</th>
+                <th data-sort="momentum_score" data-sort-dir="desc">Momentum score</th>
+                <th data-sort="excessive_gap" data-sort-dir="asc">Gap filter</th>
+                <th data-sort="target_weight" data-sort-dir="desc">Target weight</th>
               </tr>
             </thead>
             <tbody id="equity-table-body"></tbody>

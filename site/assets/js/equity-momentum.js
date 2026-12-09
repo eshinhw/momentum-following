@@ -1,3 +1,12 @@
+const equityTableState = {
+  stocks: [],
+  sortKey: "momentum_score",
+  sortDir: -1,
+  search: "",
+  qualifiedOnly: false,
+  allocatedOnly: false,
+};
+
 function renderEquityTable(tbodyEl, stocks) {
   tbodyEl.innerHTML = "";
   for (const stock of stocks) {
@@ -23,6 +32,84 @@ function renderEquityTable(tbodyEl, stocks) {
     `;
     tbodyEl.appendChild(row);
   }
+}
+
+function sortValue(stock, key) {
+  if (key === "excessive_gap") return stock.excessive_gap ? 1 : 0;
+  return stock[key];
+}
+
+function applyEquityTableFilters() {
+  const { stocks, sortKey, sortDir, search, qualifiedOnly, allocatedOnly } = equityTableState;
+
+  let rows = stocks;
+  if (search) {
+    rows = rows.filter((stock) => stock.ticker.toLowerCase().includes(search));
+  }
+  if (qualifiedOnly) {
+    rows = rows.filter((stock) => stock.qualifies);
+  }
+  if (allocatedOnly) {
+    rows = rows.filter((stock) => stock.allocation_weight > 0);
+  }
+
+  rows = rows.slice().sort((a, b) => {
+    const av = sortValue(a, sortKey);
+    const bv = sortValue(b, sortKey);
+    if (av === null || av === undefined) return 1;
+    if (bv === null || bv === undefined) return -1;
+    if (typeof av === "string") return av.localeCompare(bv) * sortDir;
+    if (av < bv) return -1 * sortDir;
+    if (av > bv) return 1 * sortDir;
+    return 0;
+  });
+
+  renderEquityTable(document.getElementById("equity-table-body"), rows);
+
+  const countEl = document.getElementById("equity-table-count");
+  if (countEl) {
+    countEl.textContent = rows.length === stocks.length
+      ? `${stocks.length} stocks`
+      : `${rows.length} of ${stocks.length} stocks`;
+  }
+}
+
+function setupEquityTableControls() {
+  const searchEl = document.getElementById("equity-search");
+  const qualifiedEl = document.getElementById("equity-filter-qualified");
+  const allocatedEl = document.getElementById("equity-filter-allocated");
+
+  searchEl.addEventListener("input", () => {
+    equityTableState.search = searchEl.value.trim().toLowerCase();
+    applyEquityTableFilters();
+  });
+  qualifiedEl.addEventListener("change", () => {
+    equityTableState.qualifiedOnly = qualifiedEl.checked;
+    applyEquityTableFilters();
+  });
+  allocatedEl.addEventListener("change", () => {
+    equityTableState.allocatedOnly = allocatedEl.checked;
+    applyEquityTableFilters();
+  });
+
+  const headers = document.querySelectorAll("#equity-table th[data-sort]");
+  headers.forEach((th) => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.sort;
+      if (equityTableState.sortKey === key) {
+        equityTableState.sortDir *= -1;
+      } else {
+        equityTableState.sortKey = key;
+        equityTableState.sortDir = th.dataset.sortDir === "asc" ? 1 : -1;
+      }
+      headers.forEach((h) => h.classList.remove("sort-asc", "sort-desc"));
+      th.classList.add(equityTableState.sortDir === 1 ? "sort-asc" : "sort-desc");
+      applyEquityTableFilters();
+    });
+  });
+
+  const initialHeader = document.querySelector(`#equity-table th[data-sort="${equityTableState.sortKey}"]`);
+  if (initialHeader) initialHeader.classList.add("sort-desc");
 }
 
 function allocationRow(label, weight, isCash) {
@@ -71,7 +158,9 @@ async function loadEquityMomentum() {
       : `Bear market — ${market.ticker} $${market.price.toFixed(2)} < ${market.sma_period}d SMA $${market.sma.toFixed(2)}, no new positions`;
     regimeEl.className = "result-period " + (market.is_bull ? "regime-bull" : "regime-bear");
 
-    renderEquityTable(document.getElementById("equity-table-body"), data.stocks);
+    equityTableState.stocks = data.stocks;
+    setupEquityTableControls();
+    applyEquityTableFilters();
     renderAllocation(document.getElementById("allocation-list"), data.stocks, data.cash_fraction, market.is_bull);
   } catch (err) {
     metaEl.textContent = "Equity momentum results are not available yet.";
