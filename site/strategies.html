@@ -75,35 +75,34 @@
       </div>
     </section>
 
-    <section class="results" id="sector-rotation">
-      <h2>Sector rotation: 11 sector SPDR ETFs</h2>
-      <p class="page-intro" id="sector-meta">Loading sector rotation results&hellip;</p>
+    <section class="results" id="equity-momentum">
+      <h2>Equity momentum: Nasdaq-100</h2>
+      <p class="page-intro" id="equity-meta">Loading equity momentum results&hellip;</p>
 
       <div class="result-block">
         <h3>Momentum ranking</h3>
         <div class="table-scroll">
-          <table id="sector-table">
+          <table id="equity-table">
             <thead>
               <tr>
-                <th>Sector</th>
                 <th>Ticker</th>
                 <th>Price</th>
                 <th>ATR %</th>
                 <th>Ann. slope</th>
                 <th>R²</th>
                 <th>Momentum score</th>
-                <th>Trend</th>
+                <th>Gap filter</th>
                 <th>Target weight</th>
               </tr>
             </thead>
-            <tbody id="sector-table-body"></tbody>
+            <tbody id="equity-table-body"></tbody>
           </table>
         </div>
       </div>
 
       <div class="result-block">
         <div class="result-block-header">
-          <h3>Allocation <span class="tag tag-muted">Qualify-then-rank, top 4</span></h3>
+          <h3>Allocation <span class="tag tag-muted">Ranked greedy fill, fixed-fractional sizing</span></h3>
           <span class="result-period" id="market-regime"></span>
         </div>
         <div class="allocation-list" id="allocation-list"></div>
@@ -111,17 +110,17 @@
 
       <div class="result-block">
         <div class="result-block-header">
-          <h3>Historical backtest <span class="tag tag-muted">Monthly rebalance</span></h3>
-          <span class="result-period" id="rotation-backtest-period"></span>
+          <h3>Historical backtest <span class="tag tag-muted">Weekly rebalance</span></h3>
+          <span class="result-period" id="equity-backtest-period"></span>
         </div>
-        <p class="page-intro" id="rotation-backtest-meta" style="margin-bottom: 16px;">Loading backtest results&hellip;</p>
-        <div class="chart" id="rotation-backtest-chart"></div>
+        <p class="page-intro" id="equity-backtest-meta" style="margin-bottom: 16px;">Loading backtest results&hellip;</p>
+        <div class="chart" id="equity-backtest-chart"></div>
         <div class="chart-legend">
           <span><span class="legend-dot" style="background: #ff6b4a;"></span>Strategy</span>
           <span><span class="legend-dot" style="background: #60a5fa;"></span>SPY buy &amp; hold</span>
         </div>
         <div class="table-scroll">
-          <table class="metrics-table" id="rotation-backtest-metrics"></table>
+          <table class="metrics-table" id="equity-backtest-metrics"></table>
         </div>
       </div>
     </section>
@@ -134,7 +133,7 @@
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
   <script src="assets/js/nav.js"></script>
   <script src="assets/js/strategy-results.js"></script>
-  <script src="assets/js/sector-momentum.js"></script>
-  <script src="assets/js/sector-rotation-backtest.js"></script>
+  <script src="assets/js/equity-momentum.js"></script>
+  <script src="assets/js/equity-momentum-backtest.js"></script>
 </body>
 </html>

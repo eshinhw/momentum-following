@@ -6,9 +6,9 @@ We don't trade the S&P 500 itself — it's a benchmark, not a position —
 so only AAPL gets sized here. The S&P 500's total return (via SPY, which
 reinvests dividends) is printed alongside it for context, not allocated.
 
-With a single traded name there's nothing to risk-parity-weight; see
-`momentum_following.data.prices.risk_parity_weights()` (used by sector_momentum.py)
-for whenever a second name joins the book.
+With a single traded name there's nothing to rank or allocate across;
+see `momentum_following.data.equity_momentum` for the full Nasdaq-100
+cross-sectional strategy this was the single-stock prototype of.
 """
 
 import math

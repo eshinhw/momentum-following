@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 from momentum_following.data.momentum_demo import exponential_regression, momentum_12_1, target_weight, trailing_return
-from momentum_following.data.prices import average_true_range, is_bull_market, passes_trend_filter
+from momentum_following.data.prices import average_true_range, has_excessive_gap, is_bull_market, passes_trend_filter
 
 
 def test_exponential_regression_recovers_exact_growth_rate():
@@ -138,3 +138,28 @@ def test_passes_trend_filter_false_after_a_recent_pullback():
 def test_passes_trend_filter_false_with_insufficient_history():
     close = pd.Series(np.linspace(100, 110, 30))
     assert passes_trend_filter(close, short_period=20, long_period=50) is False
+
+
+def test_has_excessive_gap_false_for_smooth_trend():
+    close = pd.Series(np.linspace(100, 150, 100))
+    assert has_excessive_gap(close, lookback=90, threshold=0.15) is False
+
+
+def test_has_excessive_gap_true_for_a_single_large_jump():
+    """A smooth trend with one 20% overnight jump should fail even though
+    every other day is calm."""
+    close = pd.Series(np.linspace(100, 150, 100))
+    close.iloc[60] = close.iloc[59] * 1.20
+    assert has_excessive_gap(close, lookback=90, threshold=0.15) is True
+
+
+def test_has_excessive_gap_false_when_jump_is_outside_lookback():
+    """The same jump, now further back than the lookback window, shouldn't count."""
+    close = pd.Series(np.linspace(100, 150, 100))
+    close.iloc[5] = close.iloc[4] * 1.20
+    assert has_excessive_gap(close, lookback=90, threshold=0.15) is False
+
+
+def test_has_excessive_gap_true_with_insufficient_history():
+    close = pd.Series(np.linspace(100, 110, 30))
+    assert has_excessive_gap(close, lookback=90, threshold=0.15) is True

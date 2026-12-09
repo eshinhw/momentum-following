@@ -74,6 +74,22 @@ def passes_trend_filter(close: pd.Series, short_period: int = 20, long_period: i
     return bool(price > short_sma and price > long_sma and short_sma > long_sma)
 
 
+def has_excessive_gap(close: pd.Series, lookback: int = 90, threshold: float = 0.15) -> bool:
+    """Clenow's gap filter: True if any single-day return within the
+    trailing `lookback` days exceeds `threshold` in absolute value.
+
+    Screens out stocks whose trend is really one earnings-day jump
+    (or other single-event shock) rather than genuine sustained
+    momentum. Insufficient history is treated as failing the filter
+    (conservative: unknown gap history excludes the stock).
+    """
+    if len(close) < lookback + 1:
+        return True
+    window = close.iloc[-(lookback + 1) :]
+    daily_returns = window.pct_change().dropna()
+    return bool((daily_returns.abs() > threshold).any())
+
+
 def risk_parity_weights(atr_pct: dict[str, float]) -> dict[str, float]:
     """Normalize inverse-volatility weights so a basket sums to 100%.
 

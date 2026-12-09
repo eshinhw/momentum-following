@@ -1,0 +1,100 @@
+"""Verify the ranked greedy-fill equity allocation logic against known cases.
+
+These check the allocation rules themselves (absolute-momentum filter,
+gap filter, fixed-fractional ATR sizing, buy-down-the-list-until-out-
+of-cash) against synthetic tables, not real stock data.
+"""
+
+import pandas as pd
+import pytest
+
+from momentum_following.data.equity_momentum import allocate_weights, qualify_and_rank
+
+
+def make_table(
+    scores: dict[str, float], price: float = 100.0, atr: float = 2.0, gap: bool = False
+) -> pd.DataFrame:
+    return pd.DataFrame(
+        {
+            "Price": {label: price for label in scores},
+            "ATR": {label: atr for label in scores},
+            "Momentum Score": scores,
+            "Excessive Gap": {label: gap for label in scores},
+        }
+    )
+
+
+def test_qualify_and_rank_excludes_non_positive_scores():
+    table = make_table({"A": 5.0, "B": -1.0, "C": 0.0, "D": 3.0})
+    selected = qualify_and_rank(table)
+    assert set(selected.index) == {"A", "D"}
+
+
+def test_qualify_and_rank_excludes_nan_scores():
+    table = make_table({"A": 5.0, "B": float("nan")})
+    selected = qualify_and_rank(table)
+    assert set(selected.index) == {"A"}
+
+
+def test_qualify_and_rank_excludes_excessive_gap():
+    table = make_table({"A": 5.0, "B": 4.0})
+    table.loc["B", "Excessive Gap"] = True
+    selected = qualify_and_rank(table)
+    assert set(selected.index) == {"A"}
+
+
+def test_qualify_and_rank_orders_by_score_descending():
+    table = make_table({"A": 1.0, "B": 5.0, "C": 3.0})
+    selected = qualify_and_rank(table)
+    assert list(selected.index) == ["B", "C", "A"]
+
+
+def test_allocate_weights_fills_until_next_position_would_exceed_full_allocation():
+    """Risk factor 0.001, price 100, ATR 2 -> target_weight = 0.05 each.
+    20 such names exactly fill 100%; a 21st pushes over and is excluded."""
+    scores = {f"S{i}": float(100 - i) for i in range(21)}
+    table = make_table(scores, price=100.0, atr=2.0)
+    ranked = qualify_and_rank(table)
+
+    weights, cash_fraction = allocate_weights(ranked, risk_factor=0.001)
+
+    assert len(weights) == 20
+    assert sum(weights.values()) == pytest.approx(1.0)
+    assert cash_fraction == pytest.approx(0.0)
+    assert "S20" not in weights  # lowest-ranked, the one that would overflow
+
+
+def test_allocate_weights_stops_at_the_first_position_that_would_overflow():
+    """Two names each sized at 60% of the book: only the top-ranked one
+    fits, and the rest is cash rather than a partial second position."""
+    table = make_table({"A": 2.0, "B": 1.0}, price=100.0, atr=1.0)  # target_weight = 0.1 each... too small
+    # Use a bigger risk_factor so each position alone is 60% of the book.
+    ranked = qualify_and_rank(table)
+    weights, cash_fraction = allocate_weights(ranked, risk_factor=0.006)
+
+    assert set(weights) == {"A"}
+    assert cash_fraction == pytest.approx(0.4)
+
+
+def test_allocate_weights_all_cash_when_nothing_qualifies():
+    table = make_table({"A": -1.0, "B": -2.0})
+    ranked = qualify_and_rank(table)
+    weights, cash_fraction = allocate_weights(ranked)
+
+    assert weights == {}
+    assert cash_fraction == pytest.approx(1.0)
+
+
+def test_allocate_weights_gives_lower_atr_a_bigger_weight():
+    table = pd.DataFrame(
+        {
+            "Price": {"LowVol": 100.0, "HighVol": 100.0},
+            "ATR": {"LowVol": 1.0, "HighVol": 5.0},
+            "Momentum Score": {"LowVol": 1.0, "HighVol": 2.0},
+            "Excessive Gap": {"LowVol": False, "HighVol": False},
+        }
+    )
+    ranked = qualify_and_rank(table)
+    weights, _cash_fraction = allocate_weights(ranked, risk_factor=0.001)
+
+    assert weights["LowVol"] > weights["HighVol"]

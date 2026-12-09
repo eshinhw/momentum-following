@@ -1,4 +1,4 @@
-const ROTATION_METRIC_LABELS = [
+const EQUITY_BACKTEST_METRIC_LABELS = [
   ["total_return_pct", "Total return", "%"],
   ["cagr_pct", "CAGR", "%"],
   ["volatility_pct", "Annualized volatility", "%"],
@@ -6,14 +6,14 @@ const ROTATION_METRIC_LABELS = [
   ["max_drawdown_pct", "Max drawdown", "%"],
 ];
 
-function renderRotationMetricsTable(tableEl, strategyMetrics, benchmarkMetrics) {
+function renderEquityBacktestMetricsTable(tableEl, strategyMetrics, benchmarkMetrics) {
   tableEl.innerHTML = "";
 
   const header = document.createElement("tr");
   header.innerHTML = "<td></td><td>Strategy</td><td>SPY buy &amp; hold</td>";
   tableEl.appendChild(header);
 
-  for (const [key, label, suffix] of ROTATION_METRIC_LABELS) {
+  for (const [key, label, suffix] of EQUITY_BACKTEST_METRIC_LABELS) {
     const strategyValue = strategyMetrics[key];
     const benchmarkValue = benchmarkMetrics[key];
     const format = (value) => (value === null || value === undefined ? "—" : `${value}${suffix}`);
@@ -23,7 +23,7 @@ function renderRotationMetricsTable(tableEl, strategyMetrics, benchmarkMetrics) 
   }
 }
 
-function renderRotationBacktestChart(containerEl, strategyCurve, benchmarkCurve) {
+function renderEquityBacktestChart(containerEl, strategyCurve, benchmarkCurve) {
   const chart = LightweightCharts.createChart(containerEl, {
     layout: {
       background: { color: "transparent" },
@@ -54,28 +54,29 @@ function renderRotationBacktestChart(containerEl, strategyCurve, benchmarkCurve)
   return chart;
 }
 
-async function loadRotationBacktest() {
-  const metaEl = document.getElementById("rotation-backtest-meta");
+async function loadEquityBacktest() {
+  const metaEl = document.getElementById("equity-backtest-meta");
   try {
-    const res = await fetch("data/sector_rotation_backtest.json");
+    const res = await fetch("data/equity_momentum_backtest.json");
     if (!res.ok) throw new Error(`fetch failed: ${res.status}`);
     const data = await res.json();
 
     metaEl.textContent =
-      `${data.rebalance_count} monthly rebalances, regime-gated by the SPY 200-day SMA filter. ` +
+      `${data.rebalance_count} ${data.rebalance_frequency} rebalances across the ${data.universe} universe, ` +
+      `regime-gated by the SPY 200-day SMA filter, averaging ${data.avg_positions_held} positions held. ` +
       `Fixed weights held between rebalances; cash earns 0%. Generated ${new Date(data.generated_at).toLocaleString()}.`;
 
-    document.getElementById("rotation-backtest-period").textContent =
+    document.getElementById("equity-backtest-period").textContent =
       `${data.period.start} → ${data.period.end}`;
 
-    renderRotationMetricsTable(
-      document.getElementById("rotation-backtest-metrics"),
+    renderEquityBacktestMetricsTable(
+      document.getElementById("equity-backtest-metrics"),
       data.strategy.metrics,
       data.benchmark.metrics
     );
 
-    renderRotationBacktestChart(
-      document.getElementById("rotation-backtest-chart"),
+    renderEquityBacktestChart(
+      document.getElementById("equity-backtest-chart"),
       data.strategy.equity_curve,
       data.benchmark.equity_curve
     );
@@ -85,4 +86,4 @@ async function loadRotationBacktest() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", loadRotationBacktest);
+document.addEventListener("DOMContentLoaded", loadEquityBacktest);

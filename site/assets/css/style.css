@@ -359,7 +359,7 @@ th {
   font-size: 0.78rem;
 }
 
-#sector-table tbody tr.is-selected {
+#equity-table tbody tr.is-selected {
   background: var(--accent-soft);
 }
 
