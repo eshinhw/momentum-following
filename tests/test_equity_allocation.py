@@ -5,10 +5,12 @@ gap filter, fixed-fractional ATR sizing, buy-down-the-list-until-out-
 of-cash) against synthetic tables, not real stock data.
 """
 
+import numpy as np
 import pandas as pd
 import pytest
 
-from momentum_following.data.equity_momentum import allocate_weights, qualify_and_rank
+from momentum_following.data.equity_momentum import allocate_weights, qualify_and_rank, regression_chart_payload
+from momentum_following.data.momentum_demo import exponential_regression
 
 
 def make_table(
@@ -98,3 +100,24 @@ def test_allocate_weights_gives_lower_atr_a_bigger_weight():
     weights, _cash_fraction = allocate_weights(ranked, risk_factor=0.001)
 
     assert weights["LowVol"] > weights["HighVol"]
+
+
+def test_regression_chart_payload_fitted_curve_matches_clean_exponential_series():
+    """On a noise-free exponential series the fitted curve should reproduce
+    the actual closes almost exactly (R^2 = 1 by construction)."""
+    daily_rate = 0.0015
+    n_days = 120
+    dates = pd.bdate_range("2024-01-01", periods=n_days)
+    close = pd.Series(100.0 * (1 + daily_rate) ** np.arange(n_days), index=dates)
+    reg = exponential_regression(close, lookback=90)
+
+    payload = regression_chart_payload(close, reg, lookback=90)
+
+    assert len(payload["dates"]) == len(payload["close"]) == len(payload["fitted"]) == 90
+    for actual, fitted in zip(payload["close"], payload["fitted"]):
+        assert fitted == pytest.approx(actual, rel=1e-6)
+
+
+def test_regression_chart_payload_none_when_regression_is_none():
+    close = pd.Series(100.0 * 1.001 ** np.arange(30))
+    assert regression_chart_payload(close, None, lookback=90) is None

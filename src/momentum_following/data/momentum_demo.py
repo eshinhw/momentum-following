@@ -83,6 +83,7 @@ def exponential_regression(
     return {
         "lookback_days": lookback,
         "daily_log_slope": float(slope),
+        "intercept": float(intercept),
         "annualized_slope_pct": annualized_slope_pct,
         "r_squared": r_squared,
         "momentum_score": annualized_slope_pct * r_squared,

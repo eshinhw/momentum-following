@@ -27,6 +27,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from momentum_following.data.cache import fetch_daily_prices
@@ -77,12 +78,34 @@ def _safe_float(value) -> float | None:
     return float(value) if pd.notna(value) else None
 
 
+def regression_chart_payload(close: pd.Series, reg: dict | None, lookback: int) -> dict | None:
+    """Trailing `lookback`-day close prices alongside the fitted exponential
+    regression curve, for charting the momentum score's regression fit.
+
+    Returns None when there isn't enough history for a regression (`reg`
+    is None), mirroring the momentum score itself being unavailable.
+    """
+    if reg is None:
+        return None
+
+    window = close.iloc[-lookback:]
+    t = np.arange(len(window))
+    fitted = np.exp(reg["intercept"] + reg["daily_log_slope"] * t)
+
+    return {
+        "dates": [d.strftime("%Y-%m-%d") for d in window.index],
+        "close": [round(float(v), 4) for v in window.to_numpy()],
+        "fitted": [round(float(v), 4) for v in fitted],
+    }
+
+
 def build_json_payload(
     table: pd.DataFrame,
     qualifying: pd.DataFrame,
     weights: dict[str, float],
     cash_fraction: float,
     market: dict,
+    chart_data: dict[str, dict | None],
 ) -> dict:
     qualified_tickers = set(qualifying.index)
     stocks = []
@@ -100,6 +123,7 @@ def build_json_payload(
                 "excessive_gap": bool(row["Excessive Gap"]),
                 "qualifies": ticker in qualified_tickers,
                 "allocation_weight": weights.get(ticker, 0.0),
+                "chart": chart_data.get(ticker),
             }
         )
     return {
@@ -120,6 +144,7 @@ def build_json_payload(
 def main():
     end = datetime.today().strftime("%Y-%m-%d")
     records = []
+    chart_data = {}
 
     for i, ticker in enumerate(UNIVERSE, start=1):
         data = fetch_daily_prices(ticker, START, end, source="yfinance")
@@ -130,6 +155,7 @@ def main():
         atr = float(average_true_range(data, ATR_PERIOD).iloc[-1])
         reg = exponential_regression(close, lookback=REGRESSION_LOOKBACK_DAYS)
         excessive_gap = has_excessive_gap(close, GAP_LOOKBACK_DAYS, GAP_THRESHOLD)
+        chart_data[ticker] = regression_chart_payload(close, reg, REGRESSION_LOOKBACK_DAYS)
 
         records.append(
             {
@@ -200,7 +226,7 @@ def main():
         "sma": market_sma,
         "is_bull": bull,
     }
-    payload = build_json_payload(table, qualifying, weights, cash_fraction, market)
+    payload = build_json_payload(table, qualifying, weights, cash_fraction, market, chart_data)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(json.dumps(payload, indent=2))
     print(f"\nWrote {OUTPUT_PATH}")

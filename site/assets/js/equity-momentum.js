@@ -5,13 +5,83 @@ const equityTableState = {
   search: "",
   qualifiedOnly: false,
   allocatedOnly: false,
+  expanded: new Set(),
 };
 
-function renderEquityTable(tbodyEl, stocks) {
+function renderRegressionChart(containerEl, chart) {
+  const lwChart = LightweightCharts.createChart(containerEl, {
+    layout: {
+      background: { color: "transparent" },
+      textColor: "#9a9fa6",
+    },
+    grid: {
+      vertLines: { color: "#2c3038" },
+      horzLines: { color: "#2c3038" },
+    },
+    rightPriceScale: { borderColor: "#2c3038" },
+    timeScale: { borderColor: "#2c3038" },
+    height: containerEl.clientHeight,
+    width: containerEl.clientWidth,
+  });
+
+  const closeSeries = lwChart.addLineSeries({ color: "#60a5fa", lineWidth: 2 });
+  closeSeries.setData(chart.dates.map((date, i) => ({ time: date, value: chart.close[i] })));
+
+  const fittedSeries = lwChart.addLineSeries({
+    color: "#ff6b4a",
+    lineWidth: 2,
+    lineStyle: LightweightCharts.LineStyle.Dashed,
+  });
+  fittedSeries.setData(chart.dates.map((date, i) => ({ time: date, value: chart.fitted[i] })));
+
+  lwChart.timeScale().fitContent();
+
+  new ResizeObserver(() => {
+    lwChart.applyOptions({ width: containerEl.clientWidth });
+  }).observe(containerEl);
+
+  return lwChart;
+}
+
+function buildDetailRow(stock, lookbackDays) {
+  const row = document.createElement("tr");
+  row.className = "ticker-detail";
+  const cell = document.createElement("td");
+  cell.colSpan = 8;
+
+  if (!stock.chart) {
+    cell.innerHTML = `<p class="ticker-detail-meta">Not enough price history for a ${lookbackDays}-day regression chart.</p>`;
+    row.appendChild(cell);
+    return row;
+  }
+
+  const slope = stock.annualized_slope_pct >= 0 ? "+" : "";
+  const momentum = stock.momentum_score >= 0 ? "+" : "";
+  cell.innerHTML = `
+    <p class="ticker-detail-meta">
+      ${stock.ticker} — ${lookbackDays}-day exponential regression: annualized slope
+      ${slope}${stock.annualized_slope_pct.toFixed(1)}%, R² ${stock.r_squared.toFixed(3)},
+      momentum score ${momentum}${stock.momentum_score.toFixed(1)}.
+    </p>
+    <div class="chart-legend">
+      <span><span class="legend-dot" style="background: #60a5fa;"></span>Close</span>
+      <span><span class="legend-dot" style="background: #ff6b4a;"></span>Fitted regression</span>
+    </div>
+    <div class="ticker-detail-chart"></div>
+  `;
+  row.appendChild(cell);
+  return row;
+}
+
+function renderEquityTable(tbodyEl, stocks, lookbackDays) {
   tbodyEl.innerHTML = "";
   for (const stock of stocks) {
+    const isExpanded = equityTableState.expanded.has(stock.ticker);
+
     const row = document.createElement("tr");
+    row.className = "ticker-row";
     if (stock.allocation_weight > 0) row.classList.add("is-selected");
+    if (isExpanded) row.classList.add("is-expanded");
 
     const slope = stock.annualized_slope_pct === null ? "n/a" : `${stock.annualized_slope_pct >= 0 ? "+" : ""}${stock.annualized_slope_pct.toFixed(1)}%`;
     const rSquared = stock.r_squared === null ? "n/a" : stock.r_squared.toFixed(3);
@@ -21,7 +91,7 @@ function renderEquityTable(tbodyEl, stocks) {
       : `<span class="trend-pass">PASS</span>`;
 
     row.innerHTML = `
-      <td>${stock.ticker}</td>
+      <td><span class="row-toggle">${isExpanded ? "▾" : "▸"}</span>${stock.ticker}</td>
       <td>$${stock.price.toFixed(2)}</td>
       <td>${(stock.atr_pct * 100).toFixed(2)}%</td>
       <td>${slope}</td>
@@ -30,7 +100,23 @@ function renderEquityTable(tbodyEl, stocks) {
       <td>${gap}</td>
       <td>${(stock.target_weight * 100).toFixed(2)}%</td>
     `;
+    row.addEventListener("click", () => {
+      if (equityTableState.expanded.has(stock.ticker)) {
+        equityTableState.expanded.delete(stock.ticker);
+      } else {
+        equityTableState.expanded.add(stock.ticker);
+      }
+      applyEquityTableFilters();
+    });
     tbodyEl.appendChild(row);
+
+    if (isExpanded) {
+      const detailRow = buildDetailRow(stock, lookbackDays);
+      tbodyEl.appendChild(detailRow);
+      if (stock.chart) {
+        renderRegressionChart(detailRow.querySelector(".ticker-detail-chart"), stock.chart);
+      }
+    }
   }
 }
 
@@ -64,7 +150,7 @@ function applyEquityTableFilters() {
     return 0;
   });
 
-  renderEquityTable(document.getElementById("equity-table-body"), rows);
+  renderEquityTable(document.getElementById("equity-table-body"), rows, equityTableState.regressionLookbackDays);
 
   const countEl = document.getElementById("equity-table-count");
   if (countEl) {
@@ -159,6 +245,7 @@ async function loadEquityMomentum() {
     regimeEl.className = "result-period " + (market.is_bull ? "regime-bull" : "regime-bear");
 
     equityTableState.stocks = data.stocks;
+    equityTableState.regressionLookbackDays = data.regression_lookback_days;
     setupEquityTableControls();
     applyEquityTableFilters();
     renderAllocation(document.getElementById("allocation-list"), data.stocks, data.cash_fraction, market.is_bull);

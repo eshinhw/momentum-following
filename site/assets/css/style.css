@@ -363,6 +363,42 @@ th {
   background: var(--accent-soft);
 }
 
+#equity-table tbody tr.ticker-row {
+  cursor: pointer;
+}
+
+#equity-table tbody tr.ticker-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+#equity-table tbody tr.ticker-row.is-selected:hover {
+  background: var(--accent-soft);
+  filter: brightness(1.1);
+}
+
+.row-toggle {
+  display: inline-block;
+  width: 1em;
+  color: var(--text-muted);
+  margin-right: 4px;
+}
+
+tr.ticker-detail td {
+  background: var(--bg);
+  padding: 18px 10px 22px;
+}
+
+.ticker-detail-meta {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin: 0 0 10px;
+}
+
+.ticker-detail-chart {
+  width: 100%;
+  height: 200px;
+}
+
 .table-controls {
   display: flex;
   align-items: center;
