@@ -23,6 +23,14 @@ jobs:
       - name: Install dependencies
         run: pip install -e .
 
+      - name: Restore price cache
+        uses: actions/cache@v4
+        with:
+          path: data/cache/prices.duckdb
+          key: price-cache-${{ github.run_id }}
+          restore-keys: |
+            price-cache-
+
       - name: Run strategy pipeline
         run: python -m momentum_following.backtest.run_sma_crossover
 
