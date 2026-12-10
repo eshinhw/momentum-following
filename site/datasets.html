@@ -13,7 +13,12 @@
       <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
       <ul class="nav-links">
         <li><a href="about.html">About</a></li>
-        <li><a href="strategies.html">Strategies</a></li>
+        <li class="nav-dropdown">
+          <a href="strategies.html">Strategies <span class="nav-caret" aria-hidden="true">▾</span></a>
+          <ul class="nav-dropdown-menu">
+            <li><a href="strategies.html">Equity momentum<span class="nav-dropdown-sub">Exponential regression &amp; R²</span></a></li>
+          </ul>
+        </li>
         <li><a href="research.html">Research</a></li>
         <li><a href="datasets.html">Datasets</a></li>
         <li><a href="contact.html">Contact</a></li>
