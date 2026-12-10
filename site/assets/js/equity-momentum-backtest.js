@@ -6,11 +6,11 @@ const EQUITY_BACKTEST_METRIC_LABELS = [
   ["max_drawdown_pct", "Max drawdown", "%"],
 ];
 
-function renderEquityBacktestMetricsTable(tableEl, strategyMetrics, benchmarkMetrics) {
+function renderEquityBacktestMetricsTable(tableEl, strategyMetrics, benchmarkMetrics, benchmarkLabel) {
   tableEl.innerHTML = "";
 
   const header = document.createElement("tr");
-  header.innerHTML = "<td></td><td>Strategy</td><td>SPY buy &amp; hold</td>";
+  header.innerHTML = `<td></td><td>Strategy</td><td>${benchmarkLabel}</td>`;
   tableEl.appendChild(header);
 
   for (const [key, label, suffix] of EQUITY_BACKTEST_METRIC_LABELS) {
@@ -72,8 +72,12 @@ async function loadEquityBacktest() {
     renderEquityBacktestMetricsTable(
       document.getElementById("equity-backtest-metrics"),
       data.strategy.metrics,
-      data.benchmark.metrics
+      data.benchmark.metrics,
+      data.benchmark.label
     );
+
+    const benchmarkLegendEl = document.getElementById("equity-benchmark-legend-label");
+    if (benchmarkLegendEl) benchmarkLegendEl.textContent = data.benchmark.label;
 
     renderEquityBacktestChart(
       document.getElementById("equity-backtest-chart"),

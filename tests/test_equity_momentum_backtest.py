@@ -15,7 +15,7 @@ from momentum_following.backtest.equity_momentum import (
     run_backtest,
     select_rebalance_dates,
 )
-from momentum_following.data.equity_momentum import MARKET_TICKER, UNIVERSE
+from momentum_following.data.equity_momentum import BENCHMARK_TICKER, MARKET_TICKER, UNIVERSE
 
 
 def _synthetic_ohlcv(daily_rate: float, n_days: int = 400, start: str = "2020-01-01") -> pd.DataFrame:
@@ -36,6 +36,7 @@ def _synthetic_ohlcv(daily_rate: float, n_days: int = 400, start: str = "2020-01
 def _universe(stock_rate: float, market_rate: float, n_days: int = 400) -> dict[str, pd.DataFrame]:
     ohlcv = {ticker: _synthetic_ohlcv(stock_rate, n_days) for ticker in UNIVERSE}
     ohlcv[MARKET_TICKER] = _synthetic_ohlcv(market_rate, n_days)
+    ohlcv[BENCHMARK_TICKER] = _synthetic_ohlcv(market_rate, n_days)
     return ohlcv
 
 

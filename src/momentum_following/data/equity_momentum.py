@@ -60,6 +60,8 @@ TREND_SMA_PERIOD = 200
 MARKET_TICKER = "SPY"
 MARKET_SMA_PERIOD = 200
 
+BENCHMARK_TICKER = "QQQ"  # Nasdaq-100 ETF — matches the strategy's own universe
+
 OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "equity_momentum.json"
 
 

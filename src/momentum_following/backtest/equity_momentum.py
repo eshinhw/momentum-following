@@ -9,7 +9,9 @@ the SPY regime filter using only price data available through that
 date, derives the ranked greedy-fill allocation (see
 `momentum_following.data.equity_momentum`), and holds those weights at
 a constant mix until the next rebalance date. Cash is assumed to earn
-0%. Benchmarked against buy-and-hold SPY over the same window. Writes
+0%. Benchmarked against buy-and-hold QQQ (Nasdaq-100) over the same
+window — the regime filter still watches SPY, but the benchmark
+matches the strategy's own traded universe. Writes
 site/data/equity_momentum_backtest.json.
 """
 
@@ -24,6 +26,7 @@ import pandas as pd
 from momentum_following.data.cache import fetch_daily_prices
 from momentum_following.data.equity_momentum import (
     ATR_PERIOD,
+    BENCHMARK_TICKER,
     GAP_LOOKBACK_DAYS,
     GAP_THRESHOLD,
     MARKET_SMA_PERIOD,
@@ -116,7 +119,7 @@ def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> tupl
 def run_backtest(
     ohlcv: dict[str, pd.DataFrame], rebalance_dates: list[pd.Timestamp]
 ) -> tuple[pd.Series, pd.Series, list[dict]]:
-    """Simulate the strategy and a SPY buy-and-hold benchmark over the same dates.
+    """Simulate the strategy and a QQQ buy-and-hold benchmark over the same dates.
 
     Returns (strategy_equity, benchmark_equity, weight_history).
     """
@@ -148,7 +151,7 @@ def run_backtest(
         for date in period_dates:
             period_return = sum(weight * daily_returns[ticker].loc[date] for ticker, weight in weights.items())
             equity.append(equity[-1] * (1 + period_return))
-            benchmark.append(benchmark[-1] * (1 + daily_returns[MARKET_TICKER].loc[date]))
+            benchmark.append(benchmark[-1] * (1 + daily_returns[BENCHMARK_TICKER].loc[date]))
             dates.append(date)
 
     return pd.Series(equity, index=dates), pd.Series(benchmark, index=dates), weight_history
@@ -193,7 +196,7 @@ def build_json_payload(strategy: pd.Series, benchmark: pd.Series, weight_history
             "metrics": compute_metrics(strategy),
         },
         "benchmark": {
-            "label": f"{MARKET_TICKER} buy & hold",
+            "label": f"{BENCHMARK_TICKER} buy & hold",
             "equity_curve": [
                 {"date": idx.strftime("%Y-%m-%d"), "equity": round(float(val), 2)} for idx, val in benchmark.items()
             ],
@@ -211,10 +214,11 @@ def main():
 
     end = datetime.today().strftime("%Y-%m-%d")
     ohlcv = {}
-    for i, ticker in enumerate([*UNIVERSE, MARKET_TICKER], start=1):
+    tickers = [*UNIVERSE, MARKET_TICKER, BENCHMARK_TICKER]
+    for i, ticker in enumerate(tickers, start=1):
         data = fetch_daily_prices(ticker, FETCH_START, end, source="yfinance")
         ohlcv[ticker] = data
-        print(f"[{i}/{len(UNIVERSE) + 1}] {ticker}: {len(data)} rows cached")
+        print(f"[{i}/{len(tickers)}] {ticker}: {len(data)} rows cached")
 
     rebalance_dates = select_rebalance_dates(ohlcv[MARKET_TICKER].index, freq=args.freq)
     print(
