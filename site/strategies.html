@@ -16,10 +16,10 @@
         <li class="nav-dropdown">
           <a href="strategies.html">Strategies <span class="nav-caret" aria-hidden="true">▾</span></a>
           <ul class="nav-dropdown-menu">
-            <li><a href="strategies.html#equity-momentum">Equity momentum<span class="nav-dropdown-sub">Exponential regression &amp; R²</span></a></li>
-            <li><a href="strategies.html#ath-breakout">ATH breakout<span class="nav-dropdown-sub">52-week-high momentum</span></a></li>
-            <li><a href="strategies.html#vol-scaled-momentum">Vol-scaled momentum<span class="nav-dropdown-sub">Volatility-managed overlay</span></a></li>
-            <li><a href="strategies.html#classic-momentum">Classic 12-1 momentum<span class="nav-dropdown-sub">Jegadeesh &amp; Titman</span></a></li>
+            <li><a href="strategy-equity-momentum.html">Equity momentum<span class="nav-dropdown-sub">Exponential regression &amp; R²</span></a></li>
+            <li><a href="strategy-ath-breakout.html">ATH breakout<span class="nav-dropdown-sub">52-week-high momentum</span></a></li>
+            <li><a href="strategy-vol-scaled-momentum.html">Vol-scaled momentum<span class="nav-dropdown-sub">Volatility-managed overlay</span></a></li>
+            <li><a href="strategy-classic-momentum.html">Classic 12-1 momentum<span class="nav-dropdown-sub">Jegadeesh &amp; Titman</span></a></li>
           </ul>
         </li>
         <li><a href="research.html">Research</a></li>
@@ -39,202 +39,43 @@
       classic cross-sectional momentum.
     </p>
 
-    <section class="results" id="equity-momentum">
-      <h2>Equity momentum: Nasdaq-100</h2>
-      <p class="page-intro" id="equity-meta">Loading equity momentum results&hellip;</p>
-
-      <div class="result-block">
-        <h3>Momentum ranking</h3>
-        <div class="table-controls">
-          <input type="search" id="equity-search" class="table-search" placeholder="Filter by ticker…" />
-          <label class="checkbox-label"><input type="checkbox" id="equity-filter-qualified" /> Qualified only</label>
-          <label class="checkbox-label"><input type="checkbox" id="equity-filter-allocated" /> Allocated only</label>
-          <label class="checkbox-label"><input type="checkbox" id="equity-filter-above-sma" /> Above 100d SMA</label>
-          <span class="table-controls-count" id="equity-table-count"></span>
-        </div>
-        <div class="table-scroll">
-          <table id="equity-table">
-            <thead>
-              <tr>
-                <th data-sort="ticker" data-sort-dir="asc">Ticker</th>
-                <th data-sort="price" data-sort-dir="desc">Price</th>
-                <th data-sort="atr_pct" data-sort-dir="asc">ATR %</th>
-                <th data-sort="annualized_slope_pct" data-sort-dir="desc">Ann. slope</th>
-                <th data-sort="r_squared" data-sort-dir="desc">R²</th>
-                <th data-sort="momentum_score" data-sort-dir="desc">Momentum score</th>
-                <th data-sort="excessive_gap" data-sort-dir="asc">Gap filter</th>
-                <th data-sort="trend_aligned" data-sort-dir="desc">Trend filter</th>
-                <th data-sort="target_weight" data-sort-dir="desc">Target weight</th>
-              </tr>
-            </thead>
-            <tbody id="equity-table-body"></tbody>
-          </table>
-        </div>
+    <div class="card-grid">
+      <div class="card">
+        <h3>Equity momentum</h3>
+        <p>Andreas Clenow's methodology: ATR-adjusted exponential regression,
+          ranked by momentum score, with a gap filter, a stacked-SMA trend
+          filter, and a market-regime gate.</p>
+        <p><a href="strategy-equity-momentum.html">View strategy &rarr;</a></p>
       </div>
-
-      <div class="result-block">
-        <div class="result-block-header">
-          <h3>Allocation <span class="tag tag-muted">Ranked greedy fill, fixed-fractional sizing</span></h3>
-          <span class="result-period" id="market-regime"></span>
-        </div>
-        <div class="allocation-list" id="allocation-list"></div>
+      <div class="card">
+        <h3>ATH breakout</h3>
+        <p>A 52-week-high style signal (George &amp; Hwang): stocks within 5%
+          of their all-time high, confirmed by trend and a positive momentum
+          score.</p>
+        <p><a href="strategy-ath-breakout.html">View strategy &rarr;</a></p>
       </div>
-
-      <div class="result-block">
-        <div class="result-block-header">
-          <h3>Historical backtest <span class="tag tag-muted">Weekly rebalance</span></h3>
-          <span class="result-period" id="equity-backtest-period"></span>
-        </div>
-        <p class="page-intro" id="equity-backtest-meta" style="margin-bottom: 16px;">Loading backtest results&hellip;</p>
-        <div class="chart" id="equity-backtest-chart"></div>
-        <div class="chart-legend">
-          <span><span class="legend-dot" style="background: #ff6b4a;"></span>Strategy</span>
-          <span><span class="legend-dot" style="background: #60a5fa;"></span><span id="equity-benchmark-legend-label">QQQ buy &amp; hold</span></span>
-        </div>
-        <div class="table-scroll">
-          <table class="metrics-table" id="equity-backtest-metrics"></table>
-        </div>
+      <div class="card">
+        <h3>Vol-scaled momentum</h3>
+        <p>A volatility-managed overlay (Barroso &amp; Santa-Clara) on the
+          equity momentum strategy — exposure scaled down when trailing
+          realized volatility runs hot, capped at 100% since this platform
+          holds no leverage.</p>
+        <p><a href="strategy-vol-scaled-momentum.html">View strategy &rarr;</a></p>
       </div>
-    </section>
-
-    <section class="results" id="ath-breakout">
-      <h2>ATH breakout: Nasdaq-100</h2>
-      <p class="page-intro" id="ath-meta">Loading ATH breakout results&hellip;</p>
-
-      <div class="result-block">
-        <h3>Proximity-to-high ranking</h3>
-        <div class="table-controls">
-          <input type="search" id="ath-search" class="table-search" placeholder="Filter by ticker…" />
-          <label class="checkbox-label"><input type="checkbox" id="ath-filter-qualified" /> Qualified only</label>
-          <label class="checkbox-label"><input type="checkbox" id="ath-filter-allocated" /> Allocated only</label>
-          <span class="table-controls-count" id="ath-table-count"></span>
-        </div>
-        <div class="table-scroll">
-          <table id="ath-table">
-            <thead>
-              <tr>
-                <th data-sort="ticker" data-sort-dir="asc">Ticker</th>
-                <th data-sort="price" data-sort-dir="desc">Price</th>
-                <th data-sort="ath_proximity" data-sort-dir="desc">ATH proximity</th>
-                <th data-sort="momentum_score" data-sort-dir="desc">Momentum score</th>
-                <th data-sort="excessive_gap" data-sort-dir="asc">Gap filter</th>
-                <th data-sort="trend_aligned" data-sort-dir="desc">Trend filter</th>
-                <th data-sort="target_weight" data-sort-dir="desc">Target weight</th>
-                <th data-sort="allocation_weight" data-sort-dir="desc">Allocation</th>
-              </tr>
-            </thead>
-            <tbody id="ath-table-body"></tbody>
-          </table>
-        </div>
+      <div class="card">
+        <h3>Classic 12-1 momentum</h3>
+        <p>Jegadeesh &amp; Titman's original cross-sectional momentum effect:
+          unfiltered, equal-weighted top-decile ranking by trailing 12-month
+          return.</p>
+        <p><a href="strategy-classic-momentum.html">View strategy &rarr;</a></p>
       </div>
-
-      <div class="result-block">
-        <div class="result-block-header">
-          <h3>Allocation <span class="tag tag-muted">Ranked greedy fill, fixed-fractional sizing</span></h3>
-          <span class="result-period" id="ath-market-regime"></span>
-        </div>
-        <div class="allocation-list" id="ath-allocation-list"></div>
-      </div>
-
-      <div class="result-block">
-        <div class="result-block-header">
-          <h3>Historical backtest <span class="tag tag-muted">Weekly rebalance</span></h3>
-          <span class="result-period" id="ath-backtest-period"></span>
-        </div>
-        <p class="page-intro" id="ath-backtest-meta" style="margin-bottom: 16px;">Loading backtest results&hellip;</p>
-        <div class="chart" id="ath-backtest-chart"></div>
-        <div class="chart-legend">
-          <span><span class="legend-dot" style="background: #ff6b4a;"></span>Strategy</span>
-          <span><span class="legend-dot" style="background: #60a5fa;"></span><span id="ath-benchmark-legend-label">QQQ buy &amp; hold</span></span>
-        </div>
-        <div class="table-scroll">
-          <table class="metrics-table" id="ath-backtest-metrics"></table>
-        </div>
-      </div>
-    </section>
-
-    <section class="results" id="vol-scaled-momentum">
-      <h2>Vol-scaled momentum: Nasdaq-100</h2>
-      <p class="page-intro" id="vol-scaled-meta">Loading vol-scaled momentum results&hellip;</p>
-
-      <div class="result-block">
-        <div class="result-block-header">
-          <h3>Historical backtest <span class="tag tag-muted">Weekly rebalance</span></h3>
-          <span class="result-period" id="vol-scaled-period"></span>
-        </div>
-        <div class="chart" id="vol-scaled-chart"></div>
-        <div class="chart-legend">
-          <span><span class="legend-dot" style="background: #ff6b4a;"></span>Vol-scaled</span>
-          <span><span class="legend-dot" style="background: #c084fc;"></span><span id="vol-scaled-base-legend-label">Equity momentum (unscaled)</span></span>
-          <span><span class="legend-dot" style="background: #60a5fa;"></span><span id="vol-scaled-benchmark-legend-label">QQQ buy &amp; hold</span></span>
-        </div>
-        <div class="table-scroll">
-          <table class="metrics-table" id="vol-scaled-metrics"></table>
-        </div>
-      </div>
-    </section>
-
-    <section class="results" id="classic-momentum">
-      <h2>Classic 12-1 momentum: Nasdaq-100</h2>
-      <p class="page-intro" id="classic-meta">Loading classic momentum results&hellip;</p>
-
-      <div class="result-block">
-        <h3>12-1 formation return ranking</h3>
-        <div class="table-controls">
-          <input type="search" id="classic-search" class="table-search" placeholder="Filter by ticker…" />
-          <label class="checkbox-label"><input type="checkbox" id="classic-filter-selected" /> Top decile only</label>
-          <span class="table-controls-count" id="classic-table-count"></span>
-        </div>
-        <div class="table-scroll">
-          <table id="classic-table">
-            <thead>
-              <tr>
-                <th data-sort="ticker" data-sort-dir="asc">Ticker</th>
-                <th data-sort="price" data-sort-dir="desc">Price</th>
-                <th data-sort="momentum_12_1_pct" data-sort-dir="desc">12-1 return</th>
-                <th data-sort="selected" data-sort-dir="desc">Selected</th>
-                <th data-sort="allocation_weight" data-sort-dir="desc">Allocation</th>
-              </tr>
-            </thead>
-            <tbody id="classic-table-body"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="result-block">
-        <h3>Allocation <span class="tag tag-muted">Equal-weighted top decile, no cash target</span></h3>
-        <div class="allocation-list" id="classic-allocation-list"></div>
-      </div>
-
-      <div class="result-block">
-        <div class="result-block-header">
-          <h3>Historical backtest <span class="tag tag-muted">Monthly rebalance</span></h3>
-          <span class="result-period" id="classic-backtest-period"></span>
-        </div>
-        <p class="page-intro" id="classic-backtest-meta" style="margin-bottom: 16px;">Loading backtest results&hellip;</p>
-        <div class="chart" id="classic-backtest-chart"></div>
-        <div class="chart-legend">
-          <span><span class="legend-dot" style="background: #ff6b4a;"></span>Strategy</span>
-          <span><span class="legend-dot" style="background: #60a5fa;"></span><span id="classic-benchmark-legend-label">QQQ buy &amp; hold</span></span>
-        </div>
-        <div class="table-scroll">
-          <table class="metrics-table" id="classic-backtest-metrics"></table>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
 
   <footer class="container">
     &copy; 2026 Momentum Following. All rights reserved.
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script src="assets/js/nav.js"></script>
-  <script src="assets/js/equity-momentum.js"></script>
-  <script src="assets/js/equity-momentum-backtest.js"></script>
-  <script src="assets/js/ath-breakout.js"></script>
-  <script src="assets/js/vol-scaled-momentum.js"></script>
-  <script src="assets/js/classic-momentum.js"></script>
 </body>
 </html>

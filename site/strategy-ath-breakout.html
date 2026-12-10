@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ATH Breakout — Momentum Following</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a class="nav-brand" href="index.html">Momentum Following</a>
+      <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+      <ul class="nav-links">
+        <li><a href="about.html">About</a></li>
+        <li class="nav-dropdown">
+          <a href="strategies.html">Strategies <span class="nav-caret" aria-hidden="true">▾</span></a>
+          <ul class="nav-dropdown-menu">
+            <li><a href="strategy-equity-momentum.html">Equity momentum<span class="nav-dropdown-sub">Exponential regression &amp; R²</span></a></li>
+            <li><a href="strategy-ath-breakout.html">ATH breakout<span class="nav-dropdown-sub">52-week-high momentum</span></a></li>
+            <li><a href="strategy-vol-scaled-momentum.html">Vol-scaled momentum<span class="nav-dropdown-sub">Volatility-managed overlay</span></a></li>
+            <li><a href="strategy-classic-momentum.html">Classic 12-1 momentum<span class="nav-dropdown-sub">Jegadeesh &amp; Titman</span></a></li>
+          </ul>
+        </li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="datasets.html">Datasets</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2 class="page-title">ATH breakout: Nasdaq-100</h2>
+    <p class="page-intro" id="ath-meta">Loading ATH breakout results&hellip;</p>
+
+    <div class="result-block">
+      <h3>Proximity-to-high ranking</h3>
+      <div class="table-controls">
+        <input type="search" id="ath-search" class="table-search" placeholder="Filter by ticker…" />
+        <label class="checkbox-label"><input type="checkbox" id="ath-filter-qualified" /> Qualified only</label>
+        <label class="checkbox-label"><input type="checkbox" id="ath-filter-allocated" /> Allocated only</label>
+        <span class="table-controls-count" id="ath-table-count"></span>
+      </div>
+      <div class="table-scroll">
+        <table id="ath-table">
+          <thead>
+            <tr>
+              <th data-sort="ticker" data-sort-dir="asc">Ticker</th>
+              <th data-sort="price" data-sort-dir="desc">Price</th>
+              <th data-sort="ath_proximity" data-sort-dir="desc">ATH proximity</th>
+              <th data-sort="momentum_score" data-sort-dir="desc">Momentum score</th>
+              <th data-sort="excessive_gap" data-sort-dir="asc">Gap filter</th>
+              <th data-sort="trend_aligned" data-sort-dir="desc">Trend filter</th>
+              <th data-sort="target_weight" data-sort-dir="desc">Target weight</th>
+              <th data-sort="allocation_weight" data-sort-dir="desc">Allocation</th>
+            </tr>
+          </thead>
+          <tbody id="ath-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <div class="result-block-header">
+        <h3>Allocation <span class="tag tag-muted">Ranked greedy fill, fixed-fractional sizing</span></h3>
+        <span class="result-period" id="ath-market-regime"></span>
+      </div>
+      <div class="allocation-list" id="ath-allocation-list"></div>
+    </div>
+
+    <div class="result-block">
+      <div class="result-block-header">
+        <h3>Historical backtest <span class="tag tag-muted">Weekly rebalance</span></h3>
+        <span class="result-period" id="ath-backtest-period"></span>
+      </div>
+      <p class="page-intro" id="ath-backtest-meta" style="margin-bottom: 16px;">Loading backtest results&hellip;</p>
+      <div class="chart" id="ath-backtest-chart"></div>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background: #ff6b4a;"></span>Strategy</span>
+        <span><span class="legend-dot" style="background: #60a5fa;"></span><span id="ath-benchmark-legend-label">QQQ buy &amp; hold</span></span>
+      </div>
+      <div class="table-scroll">
+        <table class="metrics-table" id="ath-backtest-metrics"></table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="container">
+    &copy; 2026 Momentum Following. All rights reserved.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <script src="assets/js/nav.js"></script>
+  <script src="assets/js/ath-breakout.js"></script>
+</body>
+</html>

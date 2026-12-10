@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vol-Scaled Momentum — Momentum Following</title>
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a class="nav-brand" href="index.html">Momentum Following</a>
+      <button class="nav-toggle" aria-label="Toggle navigation">☰</button>
+      <ul class="nav-links">
+        <li><a href="about.html">About</a></li>
+        <li class="nav-dropdown">
+          <a href="strategies.html">Strategies <span class="nav-caret" aria-hidden="true">▾</span></a>
+          <ul class="nav-dropdown-menu">
+            <li><a href="strategy-equity-momentum.html">Equity momentum<span class="nav-dropdown-sub">Exponential regression &amp; R²</span></a></li>
+            <li><a href="strategy-ath-breakout.html">ATH breakout<span class="nav-dropdown-sub">52-week-high momentum</span></a></li>
+            <li><a href="strategy-vol-scaled-momentum.html">Vol-scaled momentum<span class="nav-dropdown-sub">Volatility-managed overlay</span></a></li>
+            <li><a href="strategy-classic-momentum.html">Classic 12-1 momentum<span class="nav-dropdown-sub">Jegadeesh &amp; Titman</span></a></li>
+          </ul>
+        </li>
+        <li><a href="research.html">Research</a></li>
+        <li><a href="datasets.html">Datasets</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2 class="page-title">Vol-scaled momentum: Nasdaq-100</h2>
+    <p class="page-intro" id="vol-scaled-meta">Loading vol-scaled momentum results&hellip;</p>
+
+    <div class="result-block">
+      <div class="result-block-header">
+        <h3>Historical backtest <span class="tag tag-muted">Weekly rebalance</span></h3>
+        <span class="result-period" id="vol-scaled-period"></span>
+      </div>
+      <div class="chart" id="vol-scaled-chart"></div>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background: #ff6b4a;"></span>Vol-scaled</span>
+        <span><span class="legend-dot" style="background: #c084fc;"></span><span id="vol-scaled-base-legend-label">Equity momentum (unscaled)</span></span>
+        <span><span class="legend-dot" style="background: #60a5fa;"></span><span id="vol-scaled-benchmark-legend-label">QQQ buy &amp; hold</span></span>
+      </div>
+      <div class="table-scroll">
+        <table class="metrics-table" id="vol-scaled-metrics"></table>
+      </div>
+    </div>
+  </main>
+
+  <footer class="container">
+    &copy; 2026 Momentum Following. All rights reserved.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="assets/js/nav.js"></script>
+  <script src="assets/js/vol-scaled-momentum.js"></script>
+</body>
+</html>
