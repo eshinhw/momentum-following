@@ -359,24 +359,10 @@ function renderAthBacktestMetricsTable(tableEl, strategyMetrics, benchmarkMetric
 }
 
 function renderAthBacktestChart(containerEl, strategyCurve, benchmarkCurve) {
-  const chart = LightweightCharts.createChart(containerEl, {
-    layout: { background: { color: "transparent" }, textColor: "#9a9fa6" },
-    grid: { vertLines: { color: "#2c3038" }, horzLines: { color: "#2c3038" } },
-    rightPriceScale: { borderColor: "#2c3038" },
-    timeScale: { borderColor: "#2c3038" },
-    height: containerEl.clientHeight,
-    width: containerEl.clientWidth,
-  });
-
-  const strategySeries = chart.addLineSeries({ color: "#ff6b4a", lineWidth: 2 });
-  strategySeries.setData(strategyCurve.map((point) => ({ time: point.date, value: point.equity })));
-
-  const benchmarkSeries = chart.addLineSeries({ color: "#60a5fa", lineWidth: 2 });
-  benchmarkSeries.setData(benchmarkCurve.map((point) => ({ time: point.date, value: point.equity })));
-
-  chart.timeScale().fitContent();
-  new ResizeObserver(() => chart.applyOptions({ width: containerEl.clientWidth })).observe(containerEl);
-  return chart;
+  return renderBacktestChart(containerEl, [
+    { name: "Strategy", color: "#ff6b4a", data: strategyCurve, area: true },
+    { name: "Benchmark", color: "#60a5fa", data: benchmarkCurve },
+  ]);
 }
 
 async function loadAthBacktest() {

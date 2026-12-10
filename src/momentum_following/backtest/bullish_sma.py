@@ -18,7 +18,9 @@ QQQ over the same window.
 """
 
 import argparse
-from datetime import datetime
+import json
+from datetime import datetime, timezone
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -43,6 +45,8 @@ ATR_PERIOD = 20
 REGRESSION_LOOKBACK_DAYS = 90
 MIN_HISTORY_DAYS = max(SMA_TREND_PERIOD, REGRESSION_LOOKBACK_DAYS)
 STARTING_VALUE = 100.0
+
+OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "bullish_sma_backtest.json"
 
 
 def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> pd.DataFrame:
@@ -148,6 +152,37 @@ def run_backtest(
     return pd.Series(equity, index=dates), pd.Series(benchmark, index=dates), weight_history
 
 
+def build_json_payload(strategy: pd.Series, benchmark: pd.Series, weight_history: list[dict], freq: str) -> dict:
+    avg_positions = (
+        sum(len(entry["weights"]) for entry in weight_history) / len(weight_history) if weight_history else 0
+    )
+    return {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "universe": "Nasdaq-100",
+        "rebalance_frequency": freq,
+        "avg_positions_held": round(avg_positions, 1),
+        "period": {
+            "start": strategy.index.min().strftime("%Y-%m-%d"),
+            "end": strategy.index.max().strftime("%Y-%m-%d"),
+        },
+        "strategy": {
+            "equity_curve": [
+                {"date": idx.strftime("%Y-%m-%d"), "equity": round(float(val), 2)} for idx, val in strategy.items()
+            ],
+            "metrics": compute_metrics(strategy),
+        },
+        "benchmark": {
+            "label": f"{BENCHMARK_TICKER} buy & hold",
+            "equity_curve": [
+                {"date": idx.strftime("%Y-%m-%d"), "equity": round(float(val), 2)} for idx, val in benchmark.items()
+            ],
+            "metrics": compute_metrics(benchmark),
+        },
+        "rebalance_count": len(weight_history),
+        "last_rebalance": weight_history[-1] if weight_history else None,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--freq", choices=["monthly", "weekly"], default="weekly")
@@ -174,6 +209,11 @@ def main():
 
     print("\nStrategy:  ", compute_metrics(strategy))
     print("Benchmark: ", compute_metrics(benchmark))
+
+    payload = build_json_payload(strategy, benchmark, weight_history, freq=args.freq)
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUTPUT_PATH.write_text(json.dumps(payload, indent=2))
+    print(f"\nWrote {OUTPUT_PATH}")
 
 
 if __name__ == "__main__":
