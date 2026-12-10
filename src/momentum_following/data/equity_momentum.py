@@ -95,11 +95,15 @@ def _safe_float(value) -> float | None:
 
 
 def regression_chart_payload(
-    close: pd.Series, reg: dict | None, lookback: int, sma: pd.Series | None = None
+    close: pd.Series,
+    reg: dict | None,
+    lookback: int,
+    sma: pd.Series | None = None,
+    trend_sma: pd.Series | None = None,
 ) -> dict | None:
     """Trailing `lookback`-day close prices alongside the fitted exponential
-    regression curve (and, if given, a simple moving average), for charting
-    the momentum score's regression fit.
+    regression curve (and, if given, a simple moving average and/or a
+    trend-filter SMA), for charting the momentum score's regression fit.
 
     Returns None when there isn't enough history for a regression (`reg`
     is None), mirroring the momentum score itself being unavailable.
@@ -119,6 +123,11 @@ def regression_chart_payload(
     if sma is not None:
         sma_window = sma.reindex(window.index)
         payload["sma"] = [round(float(v), 4) if pd.notna(v) else None for v in sma_window.to_numpy()]
+    if trend_sma is not None:
+        trend_sma_window = trend_sma.reindex(window.index)
+        payload["trend_sma"] = [
+            round(float(v), 4) if pd.notna(v) else None for v in trend_sma_window.to_numpy()
+        ]
     return payload
 
 
@@ -186,8 +195,11 @@ def main():
         excessive_gap = has_excessive_gap(close, GAP_LOOKBACK_DAYS, GAP_THRESHOLD)
         sma_100_series = simple_moving_average(close, SMA_PERIOD)
         sma_100 = sma_100_series.iloc[-1]
-        trend_sma = simple_moving_average(close, TREND_SMA_PERIOD).iloc[-1]
-        chart_data[ticker] = regression_chart_payload(close, reg, REGRESSION_LOOKBACK_DAYS, sma=sma_100_series)
+        trend_sma_series = simple_moving_average(close, TREND_SMA_PERIOD)
+        trend_sma = trend_sma_series.iloc[-1]
+        chart_data[ticker] = regression_chart_payload(
+            close, reg, REGRESSION_LOOKBACK_DAYS, sma=sma_100_series, trend_sma=trend_sma_series
+        )
 
         records.append(
             {

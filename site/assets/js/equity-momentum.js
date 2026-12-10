@@ -7,6 +7,7 @@ const equityTableState = {
   allocatedOnly: false,
   aboveSmaOnly: false,
   expanded: new Set(),
+  trendSmaPeriod: null,
 };
 
 function renderRegressionChart(containerEl, chart) {
@@ -44,6 +45,15 @@ function renderRegressionChart(containerEl, chart) {
     );
   }
 
+  if (chart.trend_sma) {
+    const trendSmaSeries = lwChart.addLineSeries({ color: "#facc15", lineWidth: 2 });
+    trendSmaSeries.setData(
+      chart.dates
+        .map((date, i) => ({ time: date, value: chart.trend_sma[i] }))
+        .filter((point) => point.value !== null)
+    );
+  }
+
   lwChart.timeScale().fitContent();
 
   new ResizeObserver(() => {
@@ -53,7 +63,7 @@ function renderRegressionChart(containerEl, chart) {
   return lwChart;
 }
 
-function buildDetailRow(stock, lookbackDays, smaPeriod) {
+function buildDetailRow(stock, lookbackDays, smaPeriod, trendSmaPeriod) {
   const row = document.createElement("tr");
   row.className = "ticker-detail";
   const cell = document.createElement("td");
@@ -70,6 +80,9 @@ function buildDetailRow(stock, lookbackDays, smaPeriod) {
   const smaLegend = stock.chart.sma
     ? `<span><span class="legend-dot" style="background: #4ade80;"></span>${smaPeriod}d SMA</span>`
     : "";
+  const trendSmaLegend = stock.chart.trend_sma
+    ? `<span><span class="legend-dot" style="background: #facc15;"></span>${trendSmaPeriod}d SMA (trend filter)</span>`
+    : "";
   cell.innerHTML = `
     <p class="ticker-detail-meta">
       ${stock.ticker} — ${lookbackDays}-day exponential regression: annualized slope
@@ -80,6 +93,7 @@ function buildDetailRow(stock, lookbackDays, smaPeriod) {
       <span><span class="legend-dot" style="background: #60a5fa;"></span>Close</span>
       <span><span class="legend-dot" style="background: #ff6b4a;"></span>Fitted regression</span>
       ${smaLegend}
+      ${trendSmaLegend}
     </div>
     <div class="ticker-detail-chart"></div>
   `;
@@ -87,7 +101,7 @@ function buildDetailRow(stock, lookbackDays, smaPeriod) {
   return row;
 }
 
-function renderEquityTable(tbodyEl, stocks, lookbackDays, smaPeriod) {
+function renderEquityTable(tbodyEl, stocks, lookbackDays, smaPeriod, trendSmaPeriod) {
   tbodyEl.innerHTML = "";
   for (const stock of stocks) {
     const isExpanded = equityTableState.expanded.has(stock.ticker);
@@ -129,7 +143,7 @@ function renderEquityTable(tbodyEl, stocks, lookbackDays, smaPeriod) {
     tbodyEl.appendChild(row);
 
     if (isExpanded) {
-      const detailRow = buildDetailRow(stock, lookbackDays, smaPeriod);
+      const detailRow = buildDetailRow(stock, lookbackDays, smaPeriod, trendSmaPeriod);
       tbodyEl.appendChild(detailRow);
       if (stock.chart) {
         renderRegressionChart(detailRow.querySelector(".ticker-detail-chart"), stock.chart);
@@ -175,7 +189,8 @@ function applyEquityTableFilters() {
     document.getElementById("equity-table-body"),
     rows,
     equityTableState.regressionLookbackDays,
-    equityTableState.smaPeriod
+    equityTableState.smaPeriod,
+    equityTableState.trendSmaPeriod
   );
 
   const countEl = document.getElementById("equity-table-count");
@@ -279,6 +294,7 @@ async function loadEquityMomentum() {
     equityTableState.stocks = data.stocks;
     equityTableState.regressionLookbackDays = data.regression_lookback_days;
     equityTableState.smaPeriod = data.sma_period;
+    equityTableState.trendSmaPeriod = data.trend_sma_period;
     setupEquityTableControls();
     applyEquityTableFilters();
     renderAllocation(document.getElementById("allocation-list"), data.stocks, data.cash_fraction, market.is_bull);

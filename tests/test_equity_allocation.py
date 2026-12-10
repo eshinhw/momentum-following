@@ -162,3 +162,22 @@ def test_regression_chart_payload_omits_sma_when_not_given():
     payload = regression_chart_payload(close, reg, lookback=90)
 
     assert "sma" not in payload
+    assert "trend_sma" not in payload
+
+
+def test_regression_chart_payload_includes_aligned_trend_sma_when_given():
+    n_days = 220
+    dates = pd.bdate_range("2024-01-01", periods=n_days)
+    close = pd.Series(100.0 * 1.001 ** np.arange(n_days), index=dates)
+    reg = exponential_regression(close, lookback=90)
+    trend_sma = simple_moving_average(close, period=200)
+
+    payload = regression_chart_payload(close, reg, lookback=90, trend_sma=trend_sma)
+
+    assert len(payload["trend_sma"]) == 90
+    expected = trend_sma.reindex(close.iloc[-90:].index)
+    for actual, value in zip(payload["trend_sma"], expected.to_numpy()):
+        if pd.isna(value):
+            assert actual is None
+        else:
+            assert actual == pytest.approx(float(value), rel=1e-6)
