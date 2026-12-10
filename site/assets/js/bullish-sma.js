@@ -28,25 +28,34 @@ const BULLISH_SMA_METRIC_LABELS = [
   ["max_drawdown_pct", "Max drawdown", "%"],
 ];
 
-function renderBullishSmaMetricsTable(tableEl, strategyMetrics, benchmarkMetrics, benchmarkLabel) {
+// One color per entry in STRATEGY_VARIANTS (backtest/bullish_sma.py), plus the benchmark.
+const BULLISH_SMA_SERIES_COLORS = ["#ff6b4a", "#34d399", "#c084fc", "#60a5fa"];
+
+function renderBullishSmaMetricsTable(tableEl, columns) {
   tableEl.innerHTML = "";
   const header = document.createElement("tr");
-  header.innerHTML = `<td></td><td>Strategy</td><td>${benchmarkLabel}</td>`;
+  header.innerHTML = `<td></td>${columns.map((c) => `<td>${c.label}</td>`).join("")}`;
   tableEl.appendChild(header);
 
   for (const [key, label, suffix] of BULLISH_SMA_METRIC_LABELS) {
     const format = (value) => (value === null || value === undefined ? "—" : `${value}${suffix}`);
     const row = document.createElement("tr");
-    row.innerHTML = `<td>${label}</td><td>${format(strategyMetrics[key])}</td><td>${format(benchmarkMetrics[key])}</td>`;
+    row.innerHTML = `<td>${label}</td>${columns.map((c) => `<td>${format(c.metrics[key])}</td>`).join("")}`;
     tableEl.appendChild(row);
   }
 }
 
-function renderBullishSmaChart(containerEl, strategyCurve, benchmarkCurve) {
-  return renderBacktestChart(containerEl, [
-    { name: "Strategy", color: "#ff6b4a", data: strategyCurve, area: true },
-    { name: "Benchmark", color: "#60a5fa", data: benchmarkCurve },
-  ]);
+function renderBullishSmaLegend(containerEl, series) {
+  containerEl.innerHTML = "";
+  for (const s of series) {
+    const span = document.createElement("span");
+    span.innerHTML = `<span class="legend-dot" style="background: ${s.color};"></span>${s.name}`;
+    containerEl.appendChild(span);
+  }
+}
+
+function renderBullishSmaChart(containerEl, series) {
+  return renderBacktestChart(containerEl, series);
 }
 
 async function loadBullishSma() {
@@ -57,11 +66,12 @@ async function loadBullishSma() {
     const data = await res.json();
 
     metaEl.textContent =
-      `Buy when price is above its 20-day SMA and the 20/50/100/200-day SMAs are stacked bullishly; ` +
-      `hold through price dips or loosened stacking; sell only on a 20-day SMA cross below the 50-day. ` +
-      `${data.rebalance_count} ${data.rebalance_frequency} rebalances across the ${data.universe} universe, ` +
-      `averaging ${data.avg_positions_held} positions held. No trend/gap/regime filter beyond the SMA structure ` +
-      `itself. Generated ${new Date(data.generated_at).toLocaleString()}.`;
+      `Three entry-rule variants compared side by side, all exiting only on a 20-day SMA cross below ` +
+      `the 50-day: the production rule (price above a stacked 20/50/100/200-day SMA), a looser 20/50-only ` +
+      `version, and a middle ground that drops the 100-day SMA but keeps a price-above-200-day-SMA filter. ` +
+      `${data.rebalance_count} ${data.rebalance_frequency} rebalances across the ${data.universe} universe. ` +
+      `Allocation below reflects the production (20/50/100/200) variant, averaging ${data.avg_positions_held} ` +
+      `positions held. Generated ${new Date(data.generated_at).toLocaleString()}.`;
 
     if (data.last_rebalance) {
       renderBullishSmaAllocation(
@@ -75,21 +85,26 @@ async function loadBullishSma() {
 
     document.getElementById("bullish-sma-period").textContent = `${data.period.start} → ${data.period.end}`;
 
-    renderBullishSmaMetricsTable(
-      document.getElementById("bullish-sma-metrics"),
-      data.strategy.metrics,
-      data.benchmark.metrics,
-      data.benchmark.label
-    );
+    const series = data.strategies.map((s, i) => ({
+      name: s.label,
+      color: BULLISH_SMA_SERIES_COLORS[i],
+      data: s.equity_curve,
+      area: i === 0,
+    }));
+    series.push({
+      name: data.benchmark.label,
+      color: BULLISH_SMA_SERIES_COLORS[BULLISH_SMA_SERIES_COLORS.length - 1],
+      data: data.benchmark.equity_curve,
+    });
 
-    const benchmarkLegendEl = document.getElementById("bullish-sma-benchmark-legend-label");
-    if (benchmarkLegendEl) benchmarkLegendEl.textContent = data.benchmark.label;
+    renderBullishSmaLegend(document.getElementById("bullish-sma-legend"), series);
 
-    renderBullishSmaChart(
-      document.getElementById("bullish-sma-chart"),
-      data.strategy.equity_curve,
-      data.benchmark.equity_curve
-    );
+    renderBullishSmaMetricsTable(document.getElementById("bullish-sma-metrics"), [
+      ...data.strategies.map((s) => ({ label: s.label, metrics: s.metrics })),
+      { label: data.benchmark.label, metrics: data.benchmark.metrics },
+    ]);
+
+    renderBullishSmaChart(document.getElementById("bullish-sma-chart"), series);
   } catch (err) {
     metaEl.textContent = "Bullish SMA results are not available yet.";
     console.error(err);

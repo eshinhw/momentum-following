@@ -33,6 +33,8 @@ from momentum_following.data.bullish_sma import (
     SMA_TREND_PERIOD,
     crossed_down,
     is_stacked,
+    is_stacked_20_50,
+    is_stacked_20_50_above_200,
 )
 from momentum_following.data.cache import fetch_daily_prices
 from momentum_following.data.equity_momentum import BENCHMARK_TICKER, MARKET_TICKER, allocate_weights
@@ -48,15 +50,31 @@ STARTING_VALUE = 100.0
 
 OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "bullish_sma_backtest.json"
 
+# Entry-rule variants charted side by side for comparison. Each names the
+# `compute_snapshot` column that decides which stocks newly qualify; the
+# exit rule (20/50-day SMA crossover) and position sizing are identical
+# across all three — only how a stock earns its way into the book differs.
+STRATEGY_VARIANTS = [
+    {"key": "stacked_4ma", "label": "20/50/100/200 stacked", "column": "Stacked"},
+    {"key": "stacked_20_50", "label": "20/50 only", "column": "Stacked20_50"},
+    {"key": "stacked_20_50_200", "label": "20/50 + price>200MA", "column": "Stacked20_50_200"},
+]
+
 
 def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> pd.DataFrame:
-    """SMA stack, crossover state, ATR, and momentum score for every stock
-    with enough history, using only price data through `asof`.
+    """SMA stack (in all three variants), crossover state, ATR, and
+    momentum score for every stock with enough history, using only price
+    data through `asof`.
     """
     records = []
     for ticker in UNIVERSE:
         data = ohlcv[ticker].loc[:asof]
-        if len(data) < SMA_TREND_PERIOD:
+        # The loosest requirement across all three variants: momentum_score
+        # needs REGRESSION_LOOKBACK_DAYS of history, same as a 20/50-day
+        # SMA. A ticker without SMA_LONG/TREND_PERIOD days yet still gets a
+        # row here — `is_stacked` (which needs those) safely returns False
+        # on NaN, so the stricter variants are unaffected either way.
+        if len(data) < REGRESSION_LOOKBACK_DAYS:
             continue
         close = data["Close"]
         price = float(close.iloc[-1])
@@ -77,11 +95,13 @@ def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> pd.D
                 "ATR": atr,
                 "Momentum Score": reg["momentum_score"] if reg else np.nan,
                 "Stacked": is_stacked(price, sma_short, sma_mid, sma_long, sma_trend),
+                "Stacked20_50": is_stacked_20_50(price, sma_short, sma_mid),
+                "Stacked20_50_200": is_stacked_20_50_above_200(price, sma_short, sma_mid, sma_trend),
                 "Short Above Mid": sma_short > sma_mid,
             }
         )
 
-    columns = ["Price", "ATR", "Momentum Score", "Stacked", "Short Above Mid"]
+    columns = ["Price", "ATR", "Momentum Score", "Stacked", "Stacked20_50", "Stacked20_50_200", "Short Above Mid"]
     return (
         pd.DataFrame(records, columns=["Ticker", *columns]).set_index("Ticker")
         if records
@@ -90,9 +110,15 @@ def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> pd.D
 
 
 def run_backtest(
-    ohlcv: dict[str, pd.DataFrame], rebalance_dates: list[pd.Timestamp]
+    ohlcv: dict[str, pd.DataFrame],
+    rebalance_dates: list[pd.Timestamp],
+    stacked_column: str = "Stacked",
 ) -> tuple[pd.Series, pd.Series, list[dict]]:
     """Simulate the strategy and a QQQ buy-and-hold benchmark over the same dates.
+
+    `stacked_column` selects which `compute_snapshot` column decides new
+    entries (see `STRATEGY_VARIANTS`) — defaults to the full 20/50/100/200
+    stack, the strategy's production entry rule.
 
     Returns (strategy_equity, benchmark_equity, weight_history).
     """
@@ -119,7 +145,7 @@ def run_backtest(
         held -= exited
         held &= set(table.index)  # drop any held ticker that dropped out of the snapshot entirely
 
-        newly_stacked = set(table.index[table["Stacked"]])
+        newly_stacked = set(table.index[table[stacked_column]])
         candidates = held | newly_stacked
 
         ranked = (
@@ -152,25 +178,45 @@ def run_backtest(
     return pd.Series(equity, index=dates), pd.Series(benchmark, index=dates), weight_history
 
 
-def build_json_payload(strategy: pd.Series, benchmark: pd.Series, weight_history: list[dict], freq: str) -> dict:
+def build_json_payload(
+    strategy_runs: list[dict],
+    benchmark: pd.Series,
+    primary_weight_history: list[dict],
+    freq: str,
+) -> dict:
+    """`strategy_runs` is a list of {"key", "label", "equity": pd.Series}
+    — one per entry in `STRATEGY_VARIANTS`. `primary_weight_history` (the
+    production 20/50/100/200 variant's) backs `avg_positions_held` and
+    `last_rebalance`, since that's the strategy actually "live" on the site.
+    """
     avg_positions = (
-        sum(len(entry["weights"]) for entry in weight_history) / len(weight_history) if weight_history else 0
+        sum(len(entry["weights"]) for entry in primary_weight_history) / len(primary_weight_history)
+        if primary_weight_history
+        else 0
     )
+    period_start = min(run["equity"].index.min() for run in strategy_runs)
+    period_end = max(run["equity"].index.max() for run in strategy_runs)
     return {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "universe": "Nasdaq-100",
         "rebalance_frequency": freq,
         "avg_positions_held": round(avg_positions, 1),
         "period": {
-            "start": strategy.index.min().strftime("%Y-%m-%d"),
-            "end": strategy.index.max().strftime("%Y-%m-%d"),
+            "start": period_start.strftime("%Y-%m-%d"),
+            "end": period_end.strftime("%Y-%m-%d"),
         },
-        "strategy": {
-            "equity_curve": [
-                {"date": idx.strftime("%Y-%m-%d"), "equity": round(float(val), 2)} for idx, val in strategy.items()
-            ],
-            "metrics": compute_metrics(strategy),
-        },
+        "strategies": [
+            {
+                "key": run["key"],
+                "label": run["label"],
+                "equity_curve": [
+                    {"date": idx.strftime("%Y-%m-%d"), "equity": round(float(val), 2)}
+                    for idx, val in run["equity"].items()
+                ],
+                "metrics": compute_metrics(run["equity"]),
+            }
+            for run in strategy_runs
+        ],
         "benchmark": {
             "label": f"{BENCHMARK_TICKER} buy & hold",
             "equity_curve": [
@@ -178,8 +224,8 @@ def build_json_payload(strategy: pd.Series, benchmark: pd.Series, weight_history
             ],
             "metrics": compute_metrics(benchmark),
         },
-        "rebalance_count": len(weight_history),
-        "last_rebalance": weight_history[-1] if weight_history else None,
+        "rebalance_count": len(primary_weight_history),
+        "last_rebalance": primary_weight_history[-1] if primary_weight_history else None,
     }
 
 
@@ -202,15 +248,21 @@ def main():
         f"from {rebalance_dates[0].date()} to {rebalance_dates[-1].date()}"
     )
 
-    strategy, benchmark, weight_history = run_backtest(ohlcv, rebalance_dates)
+    strategy_runs = []
+    primary_weight_history = None
+    benchmark = None
+    for variant in STRATEGY_VARIANTS:
+        strategy, benchmark, weight_history = run_backtest(ohlcv, rebalance_dates, stacked_column=variant["column"])
+        strategy_runs.append({"key": variant["key"], "label": variant["label"], "equity": strategy})
+        if variant["column"] == "Stacked":
+            primary_weight_history = weight_history
+        print(f"\n{variant['label']}: ", compute_metrics(strategy))
 
-    avg_positions = sum(len(entry["weights"]) for entry in weight_history) / len(weight_history)
-    print(f"Average positions held: {avg_positions:.1f}")
-
-    print("\nStrategy:  ", compute_metrics(strategy))
+    avg_positions = sum(len(entry["weights"]) for entry in primary_weight_history) / len(primary_weight_history)
+    print(f"\nAverage positions held (production variant): {avg_positions:.1f}")
     print("Benchmark: ", compute_metrics(benchmark))
 
-    payload = build_json_payload(strategy, benchmark, weight_history, freq=args.freq)
+    payload = build_json_payload(strategy_runs, benchmark, primary_weight_history, freq=args.freq)
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUTPUT_PATH.write_text(json.dumps(payload, indent=2))
     print(f"\nWrote {OUTPUT_PATH}")
