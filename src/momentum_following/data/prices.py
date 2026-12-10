@@ -94,6 +94,14 @@ def has_excessive_gap(close: pd.Series, lookback: int = 90, threshold: float = 0
     return bool((daily_returns.abs() > threshold).any())
 
 
+def windowed_series(series: pd.Series, window: pd.Series) -> list[float | None]:
+    """Reindex `series` to `window`'s dates, for charting a signal alongside
+    a trailing price window it may not have full history for.
+    """
+    aligned = series.reindex(window.index)
+    return [round(float(v), 4) if pd.notna(v) else None for v in aligned.to_numpy()]
+
+
 def risk_parity_weights(atr_pct: dict[str, float]) -> dict[str, float]:
     """Normalize inverse-volatility weights so a basket sums to 100%.
 

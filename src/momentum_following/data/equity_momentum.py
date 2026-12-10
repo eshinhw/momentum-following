@@ -44,6 +44,7 @@ from momentum_following.data.prices import (
     has_excessive_gap,
     is_bull_market,
     simple_moving_average,
+    windowed_series,
 )
 
 START = "2016-01-01"
@@ -114,11 +115,6 @@ def _safe_float(value) -> float | None:
     return float(value) if pd.notna(value) else None
 
 
-def _windowed_series(series: pd.Series, window: pd.Series) -> list[float | None]:
-    aligned = series.reindex(window.index)
-    return [round(float(v), 4) if pd.notna(v) else None for v in aligned.to_numpy()]
-
-
 def regression_chart_payload(
     close: pd.Series,
     reg: dict | None,
@@ -147,11 +143,11 @@ def regression_chart_payload(
         "fitted": [round(float(v), 4) for v in fitted],
     }
     if sma_50 is not None:
-        payload["sma_50"] = _windowed_series(sma_50, window)
+        payload["sma_50"] = windowed_series(sma_50, window)
     if sma_100 is not None:
-        payload["sma_100"] = _windowed_series(sma_100, window)
+        payload["sma_100"] = windowed_series(sma_100, window)
     if sma_200 is not None:
-        payload["sma_200"] = _windowed_series(sma_200, window)
+        payload["sma_200"] = windowed_series(sma_200, window)
     return payload
 
 

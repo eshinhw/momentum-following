@@ -1,0 +1,719 @@
+{
+  "generated_at": "2026-12-10T15:15:36Z",
+  "universe": "Nasdaq-100",
+  "universe_size": 101,
+  "formation_lookback_days": 252,
+  "skip_recent_days": 21,
+  "top_decile_fraction": 0.1,
+  "cash_fraction": 0.0,
+  "positions_held": 10,
+  "stocks": [
+    {
+      "ticker": "MRNA",
+      "price": 258.3900146484375,
+      "momentum_12_1_pct": 847.2734754099807,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "SNDK",
+      "price": 90.83000183105469,
+      "momentum_12_1_pct": 278.05541320409253,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "MU",
+      "price": 678.1199951171875,
+      "momentum_12_1_pct": 189.93403197059436,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "AMD",
+      "price": 428.69000244140625,
+      "momentum_12_1_pct": 87.23956009640774,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "STX",
+      "price": 509.6300048828125,
+      "momentum_12_1_pct": 76.66675256978405,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "CRWD",
+      "price": 245.47000122070312,
+      "momentum_12_1_pct": 69.31711803484686,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "WDC",
+      "price": 298.8299865722656,
+      "momentum_12_1_pct": 66.40614543308183,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "PANW",
+      "price": 455.1400146484375,
+      "momentum_12_1_pct": 60.80847567748309,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "TXN",
+      "price": 274.30999755859375,
+      "momentum_12_1_pct": 57.788838415747556,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "LITE",
+      "price": 552.2899780273438,
+      "momentum_12_1_pct": 55.46744020681766,
+      "selected": true,
+      "allocation_weight": 0.1
+    },
+    {
+      "ticker": "FTNT",
+      "price": 168.38999938964844,
+      "momentum_12_1_pct": 43.824843504709875,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "MAR",
+      "price": 425.82000732421875,
+      "momentum_12_1_pct": 41.81175018308267,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "CSX",
+      "price": 51.68000030517578,
+      "momentum_12_1_pct": 41.77383610469552,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ABNB",
+      "price": 184.17999267578125,
+      "momentum_12_1_pct": 40.81278373823789,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "GILD",
+      "price": 173.35000610351562,
+      "momentum_12_1_pct": 40.03527447058806,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "AMGN",
+      "price": 481.260009765625,
+      "momentum_12_1_pct": 38.081533977247986,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "MRVL",
+      "price": 146.7100067138672,
+      "momentum_12_1_pct": 36.241158846368336,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ROST",
+      "price": 196.32501220703125,
+      "momentum_12_1_pct": 33.93622403441326,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "KDP",
+      "price": 34.779998779296875,
+      "momentum_12_1_pct": 33.188444899493284,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ADI",
+      "price": 339.260009765625,
+      "momentum_12_1_pct": 31.834789163849496,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "CCEP",
+      "price": 122.20999908447266,
+      "momentum_12_1_pct": 30.597010490439523,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "MNST",
+      "price": 45.189998626708984,
+      "momentum_12_1_pct": 30.57603176727328,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "LIN",
+      "price": 522.1599731445312,
+      "momentum_12_1_pct": 30.37482024815994,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "FAST",
+      "price": 53.040000915527344,
+      "momentum_12_1_pct": 29.44223066662559,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "DXCM",
+      "price": 76.2300033569336,
+      "momentum_12_1_pct": 29.440611623712876,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "INTC",
+      "price": 55.63999938964844,
+      "momentum_12_1_pct": 29.01234567901234,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "SBUX",
+      "price": 109.23999786376953,
+      "momentum_12_1_pct": 27.162622807532834,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "REGN",
+      "price": 1035.22998046875,
+      "momentum_12_1_pct": 25.40031983838029,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "CSCO",
+      "price": 110.63999938964844,
+      "momentum_12_1_pct": 25.375623357445697,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "MDLZ",
+      "price": 66.4000015258789,
+      "momentum_12_1_pct": 24.00671583855878,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "CTAS",
+      "price": 220.13999938964844,
+      "momentum_12_1_pct": 23.968305713769155,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ASML",
+      "price": 1333.5699462890625,
+      "momentum_12_1_pct": 22.961007924543964,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "AAPL",
+      "price": 349.4599914550781,
+      "momentum_12_1_pct": 22.94507859661159,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ADP",
+      "price": 320.55999755859375,
+      "momentum_12_1_pct": 21.840426048356942,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "COST",
+      "price": 1096.72998046875,
+      "momentum_12_1_pct": 19.64758671443201,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "MPWR",
+      "price": 1307.280029296875,
+      "momentum_12_1_pct": 19.552266287535925,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "AMAT",
+      "price": 312.05999755859375,
+      "momentum_12_1_pct": 18.908759040578758,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ARM",
+      "price": 153.85000610351562,
+      "momentum_12_1_pct": 18.670364226596426,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "VRTX",
+      "price": 546.0499877929688,
+      "momentum_12_1_pct": 18.61553642105185,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "LRCX",
+      "price": 190.4199981689453,
+      "momentum_12_1_pct": 18.244078126623762,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ALAB",
+      "price": 186.61000061035156,
+      "momentum_12_1_pct": 17.677534381301662,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "NBIS",
+      "price": 93.70999908447266,
+      "momentum_12_1_pct": 17.091438884469735,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "FANG",
+      "price": 180.1699981689453,
+      "momentum_12_1_pct": 14.505289599772798,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "DDOG",
+      "price": 174.63999938964844,
+      "momentum_12_1_pct": 14.117651048049428,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "AMZN",
+      "price": 255.25999450683594,
+      "momentum_12_1_pct": 13.574261604415284,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "MSFT",
+      "price": 458.57000732421875,
+      "momentum_12_1_pct": 12.16413704563275,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "WMT",
+      "price": 125.72000122070312,
+      "momentum_12_1_pct": 12.151990338343555,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "PAYX",
+      "price": 115.91999816894531,
+      "momentum_12_1_pct": 11.68241021918286,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ODFL",
+      "price": 176.30999755859375,
+      "momentum_12_1_pct": 11.575997715713516,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ROP",
+      "price": 489.6600036621094,
+      "momentum_12_1_pct": 11.4485611138748,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "NXPI",
+      "price": 258.260009765625,
+      "momentum_12_1_pct": 9.987338279147107,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "AEP",
+      "price": 128.36000061035156,
+      "momentum_12_1_pct": 9.861167924254266,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "EXC",
+      "price": 45.959999084472656,
+      "momentum_12_1_pct": 8.906382972972127,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "HON",
+      "price": 230.25,
+      "momentum_12_1_pct": 8.478319352355435,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "KLAC",
+      "price": 140.17999267578125,
+      "momentum_12_1_pct": 7.841895721647774,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "TER",
+      "price": 221.80999755859375,
+      "momentum_12_1_pct": 7.230078310334576,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "XEL",
+      "price": 80.91000366210938,
+      "momentum_12_1_pct": 6.553852888870093,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "CMCSA",
+      "price": 25.15999984741211,
+      "momentum_12_1_pct": 3.1156472269696867,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "MCHP",
+      "price": 60.560001373291016,
+      "momentum_12_1_pct": 1.9061916444808924,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "GEHC",
+      "price": 84.25,
+      "momentum_12_1_pct": 1.694588655557161,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "PEP",
+      "price": 137.64999389648438,
+      "momentum_12_1_pct": 1.077215382343355,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "NVDA",
+      "price": 130.8699951171875,
+      "momentum_12_1_pct": -0.738922922624563,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "PCAR",
+      "price": 111.45999908447266,
+      "momentum_12_1_pct": -1.6444675921706509,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "PYPL",
+      "price": 57.84000015258789,
+      "momentum_12_1_pct": -3.6448875841888273,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "SNPS",
+      "price": 399.8999938964844,
+      "momentum_12_1_pct": -5.05239857876818,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "IDXX",
+      "price": 718.3800048828125,
+      "momentum_12_1_pct": -6.517338793238093,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "RKLB",
+      "price": 54.4900016784668,
+      "momentum_12_1_pct": -6.846257497556996,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "WDAY",
+      "price": 171.19000244140625,
+      "momentum_12_1_pct": -7.593942073234294,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "CDNS",
+      "price": 290.1400146484375,
+      "momentum_12_1_pct": -7.669729040448781,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "BKR",
+      "price": 47.68000030517578,
+      "momentum_12_1_pct": -7.724698446489276,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "FER",
+      "price": 60.79999923706055,
+      "momentum_12_1_pct": -8.02612266580609,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ORLY",
+      "price": 92.31999969482422,
+      "momentum_12_1_pct": -8.059495628873014,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "META",
+      "price": 650.5999755859375,
+      "momentum_12_1_pct": -8.222994393191996,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "TRI",
+      "price": 109.87999725341797,
+      "momentum_12_1_pct": -8.32296693802248,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "QCOM",
+      "price": 155.92999267578125,
+      "momentum_12_1_pct": -8.688942449411318,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "GOOGL",
+      "price": 287.75,
+      "momentum_12_1_pct": -10.803832302124029,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "GOOG",
+      "price": 283.9800109863281,
+      "momentum_12_1_pct": -11.280046748737272,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "SHOP",
+      "price": 147.02000427246094,
+      "momentum_12_1_pct": -11.434907176246867,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ADSK",
+      "price": 237.82000732421875,
+      "momentum_12_1_pct": -11.996077066936017,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "PLTR",
+      "price": 177.55999755859375,
+      "momentum_12_1_pct": -12.887810764255914,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "TTWO",
+      "price": 232.02999877929688,
+      "momentum_12_1_pct": -13.797420166619245,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "BKNG",
+      "price": 148.69000244140625,
+      "momentum_12_1_pct": -15.328326857444086,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "CPRT",
+      "price": 28.610000610351562,
+      "momentum_12_1_pct": -16.288659327569142,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ISRG",
+      "price": 419.3299865722656,
+      "momentum_12_1_pct": -17.605475442642536,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "DASH",
+      "price": 180.58999633789062,
+      "momentum_12_1_pct": -18.65816891221992,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "TMUS",
+      "price": 168.8699951171875,
+      "momentum_12_1_pct": -21.55471254996364,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "AVGO",
+      "price": 310.2200012207031,
+      "momentum_12_1_pct": -22.92008144307288,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "TSLA",
+      "price": 368.1199951171875,
+      "momentum_12_1_pct": -24.385628371189306,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ADBE",
+      "price": 214.91000366210938,
+      "momentum_12_1_pct": -25.032703371991282,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "PDD",
+      "price": 86.68000030517578,
+      "momentum_12_1_pct": -28.137307680577194,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "MELI",
+      "price": 1467.0999755859375,
+      "momentum_12_1_pct": -28.476883686888943,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "MSTR",
+      "price": 65.06999969482422,
+      "momentum_12_1_pct": -30.487604499657152,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "AXON",
+      "price": 380.4700012207031,
+      "momentum_12_1_pct": -30.52069382389958,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "CEG",
+      "price": 243.22999572753906,
+      "momentum_12_1_pct": -34.69875283682775,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "NFLX",
+      "price": 58.97999954223633,
+      "momentum_12_1_pct": -36.48518040760864,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "INTU",
+      "price": 273.7699890136719,
+      "momentum_12_1_pct": -45.73168386683765,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "APP",
+      "price": 389.0400085449219,
+      "momentum_12_1_pct": -47.921847546543574,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "CRWV",
+      "price": 45.22999954223633,
+      "momentum_12_1_pct": -49.08454828290133,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "ALNY",
+      "price": 177.52999877929688,
+      "momentum_12_1_pct": -66.33429215305273,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "HONA",
+      "price": 163.3800048828125,
+      "momentum_12_1_pct": null,
+      "selected": false,
+      "allocation_weight": 0.0
+    },
+    {
+      "ticker": "SPCX",
+      "price": 128.1999969482422,
+      "momentum_12_1_pct": null,
+      "selected": false,
+      "allocation_weight": 0.0
+    }
+  ]
+}
