@@ -4,9 +4,9 @@ over the Nasdaq-100 universe.
 Run with: python -m momentum_following.backtest.equity_momentum [--freq weekly|monthly]
 On each rebalance date (each ISO week, or the last trading day of each
 calendar month, per --freq), recomputes momentum scores, ATR, the gap
-filter, each stock's own trend SMA, and the SPY regime filter using
-only price data available through that date, derives the ranked
-greedy-fill allocation (see
+filter, each stock's own trend alignment (50/100/200-day SMAs), and
+the SPY regime filter using only price data available through that
+date, derives the ranked greedy-fill allocation (see
 `momentum_following.data.equity_momentum`), and holds those weights at
 a constant mix until the next rebalance date. Cash is assumed to earn
 0%. Benchmarked against buy-and-hold SPY over the same window. Writes
@@ -29,9 +29,12 @@ from momentum_following.data.equity_momentum import (
     MARKET_SMA_PERIOD,
     MARKET_TICKER,
     REGRESSION_LOOKBACK_DAYS,
+    SMA_FAST_PERIOD,
+    SMA_PERIOD,
     TREND_SMA_PERIOD,
     UNIVERSE,
     allocate_weights,
+    is_trend_aligned,
     qualify_and_rank,
 )
 from momentum_following.data.momentum_demo import exponential_regression
@@ -43,7 +46,9 @@ from momentum_following.data.prices import (
 )
 
 FETCH_START = "2016-01-01"
-MIN_HISTORY_DAYS = max(MARKET_SMA_PERIOD, TREND_SMA_PERIOD, REGRESSION_LOOKBACK_DAYS, GAP_LOOKBACK_DAYS + 1)
+MIN_HISTORY_DAYS = max(
+    MARKET_SMA_PERIOD, TREND_SMA_PERIOD, SMA_PERIOD, SMA_FAST_PERIOD, REGRESSION_LOOKBACK_DAYS, GAP_LOOKBACK_DAYS + 1
+)
 STARTING_VALUE = 100.0
 
 OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "equity_momentum_backtest.json"
@@ -82,7 +87,9 @@ def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> tupl
             continue
         reg = exponential_regression(close, lookback=REGRESSION_LOOKBACK_DAYS)
         excessive_gap = has_excessive_gap(close, GAP_LOOKBACK_DAYS, GAP_THRESHOLD)
-        trend_sma = simple_moving_average(close, TREND_SMA_PERIOD).iloc[-1]
+        sma_50 = simple_moving_average(close, SMA_FAST_PERIOD).iloc[-1]
+        sma_100 = simple_moving_average(close, SMA_PERIOD).iloc[-1]
+        sma_200 = simple_moving_average(close, TREND_SMA_PERIOD).iloc[-1]
         records.append(
             {
                 "Ticker": ticker,
@@ -90,11 +97,11 @@ def compute_snapshot(ohlcv: dict[str, pd.DataFrame], asof: pd.Timestamp) -> tupl
                 "ATR": atr,
                 "Momentum Score": reg["momentum_score"] if reg else np.nan,
                 "Excessive Gap": excessive_gap,
-                "Above Trend SMA": pd.notna(trend_sma) and price > trend_sma,
+                "Trend Aligned": is_trend_aligned(price, sma_50, sma_100, sma_200),
             }
         )
 
-    columns = ["Price", "ATR", "Momentum Score", "Excessive Gap", "Above Trend SMA"]
+    columns = ["Price", "ATR", "Momentum Score", "Excessive Gap", "Trend Aligned"]
     table = (
         pd.DataFrame(records, columns=["Ticker", *columns]).set_index("Ticker")
         if records

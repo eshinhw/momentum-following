@@ -7,63 +7,111 @@ const equityTableState = {
   allocatedOnly: false,
   aboveSmaOnly: false,
   expanded: new Set(),
+  smaFastPeriod: null,
   trendSmaPeriod: null,
 };
 
-function renderRegressionChart(containerEl, chart) {
-  const lwChart = LightweightCharts.createChart(containerEl, {
-    layout: {
-      background: { color: "transparent" },
-      textColor: "#9a9fa6",
-    },
-    grid: {
-      vertLines: { color: "#2c3038" },
-      horzLines: { color: "#2c3038" },
-    },
-    rightPriceScale: { borderColor: "#2c3038" },
-    timeScale: { borderColor: "#2c3038" },
-    height: containerEl.clientHeight,
-    width: containerEl.clientWidth,
-  });
+const detailChartInstances = [];
 
-  const closeSeries = lwChart.addLineSeries({ color: "#60a5fa", lineWidth: 2 });
-  closeSeries.setData(chart.dates.map((date, i) => ({ time: date, value: chart.close[i] })));
-
-  const fittedSeries = lwChart.addLineSeries({
-    color: "#ff6b4a",
-    lineWidth: 2,
-    lineStyle: LightweightCharts.LineStyle.Dashed,
-  });
-  fittedSeries.setData(chart.dates.map((date, i) => ({ time: date, value: chart.fitted[i] })));
-
-  if (chart.sma) {
-    const smaSeries = lwChart.addLineSeries({ color: "#4ade80", lineWidth: 2 });
-    smaSeries.setData(
-      chart.dates
-        .map((date, i) => ({ time: date, value: chart.sma[i] }))
-        .filter((point) => point.value !== null)
-    );
+function disposeDetailCharts() {
+  while (detailChartInstances.length) {
+    detailChartInstances.pop().dispose();
   }
-
-  if (chart.trend_sma) {
-    const trendSmaSeries = lwChart.addLineSeries({ color: "#facc15", lineWidth: 2 });
-    trendSmaSeries.setData(
-      chart.dates
-        .map((date, i) => ({ time: date, value: chart.trend_sma[i] }))
-        .filter((point) => point.value !== null)
-    );
-  }
-
-  lwChart.timeScale().fitContent();
-
-  new ResizeObserver(() => {
-    lwChart.applyOptions({ width: containerEl.clientWidth });
-  }).observe(containerEl);
-
-  return lwChart;
 }
 
-function buildDetailRow(stock, lookbackDays, smaPeriod, trendSmaPeriod) {
+function renderRegressionChart(containerEl, chart) {
+  const instance = echarts.init(containerEl, null, { renderer: "svg" });
+  detailChartInstances.push(instance);
+
+  const series = [
+    {
+      name: "Close",
+      type: "line",
+      data: chart.close,
+      showSymbol: false,
+      lineStyle: { color: "#60a5fa", width: 2 },
+      itemStyle: { color: "#60a5fa" },
+      areaStyle: {
+        color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          { offset: 0, color: "rgba(96, 165, 250, 0.22)" },
+          { offset: 1, color: "rgba(96, 165, 250, 0)" },
+        ]),
+      },
+      z: 4,
+    },
+    {
+      name: "Fitted regression",
+      type: "line",
+      data: chart.fitted,
+      showSymbol: false,
+      lineStyle: { color: "#ff6b4a", width: 2, type: "dashed" },
+      itemStyle: { color: "#ff6b4a" },
+      z: 3,
+    },
+  ];
+
+  const smaSeries = [
+    { key: "sma_50", name: "50d SMA", color: "#c084fc" },
+    { key: "sma_100", name: "100d SMA", color: "#4ade80" },
+    { key: "sma_200", name: "200d SMA", color: "#facc15" },
+  ];
+  for (const { key, name, color } of smaSeries) {
+    if (!chart[key]) continue;
+    series.push({
+      name,
+      type: "line",
+      data: chart[key],
+      showSymbol: false,
+      connectNulls: false,
+      lineStyle: { color, width: 1.5 },
+      itemStyle: { color },
+      z: 2,
+    });
+  }
+
+  instance.setOption({
+    backgroundColor: "transparent",
+    textStyle: { color: "#9a9fa6", fontFamily: "inherit" },
+    grid: { left: 52, right: 16, top: 16, bottom: 28 },
+    legend: { show: false },
+    tooltip: {
+      trigger: "axis",
+      backgroundColor: "#1e2127",
+      borderColor: "#2c3038",
+      textStyle: { color: "#f2f2f2", fontSize: 12 },
+      axisPointer: {
+        type: "cross",
+        label: { backgroundColor: "#2c3038", color: "#f2f2f2" },
+        lineStyle: { color: "#3a3f47" },
+      },
+      valueFormatter: (value) => (value === null || value === undefined ? "—" : `$${Number(value).toFixed(2)}`),
+    },
+    xAxis: {
+      type: "category",
+      data: chart.dates,
+      boundaryGap: false,
+      axisLine: { lineStyle: { color: "#2c3038" } },
+      axisLabel: { color: "#9a9fa6" },
+      splitLine: { show: false },
+    },
+    yAxis: {
+      type: "value",
+      scale: true,
+      axisLine: { show: false },
+      axisLabel: { color: "#9a9fa6", formatter: (v) => `$${v}` },
+      splitLine: { lineStyle: { color: "#2c3038", type: "dashed" } },
+    },
+    dataZoom: [{ type: "inside", throttle: 50 }],
+    animationDuration: 350,
+    series,
+  });
+
+  new ResizeObserver(() => instance.resize()).observe(containerEl);
+
+  return instance;
+}
+
+function buildDetailRow(stock, lookbackDays, smaFastPeriod, smaPeriod, trendSmaPeriod) {
   const row = document.createElement("tr");
   row.className = "ticker-detail";
   const cell = document.createElement("td");
@@ -77,23 +125,28 @@ function buildDetailRow(stock, lookbackDays, smaPeriod, trendSmaPeriod) {
 
   const slope = stock.annualized_slope_pct >= 0 ? "+" : "";
   const momentum = stock.momentum_score >= 0 ? "+" : "";
-  const smaLegend = stock.chart.sma
+  const sma50Legend = stock.chart.sma_50
+    ? `<span><span class="legend-dot" style="background: #c084fc;"></span>${smaFastPeriod}d SMA</span>`
+    : "";
+  const sma100Legend = stock.chart.sma_100
     ? `<span><span class="legend-dot" style="background: #4ade80;"></span>${smaPeriod}d SMA</span>`
     : "";
-  const trendSmaLegend = stock.chart.trend_sma
-    ? `<span><span class="legend-dot" style="background: #facc15;"></span>${trendSmaPeriod}d SMA (trend filter)</span>`
+  const sma200Legend = stock.chart.sma_200
+    ? `<span><span class="legend-dot" style="background: #facc15;"></span>${trendSmaPeriod}d SMA</span>`
     : "";
   cell.innerHTML = `
     <p class="ticker-detail-meta">
       ${stock.ticker} — ${lookbackDays}-day exponential regression: annualized slope
       ${slope}${stock.annualized_slope_pct.toFixed(1)}%, R² ${stock.r_squared.toFixed(3)},
-      momentum score ${momentum}${stock.momentum_score.toFixed(1)}.
+      momentum score ${momentum}${stock.momentum_score.toFixed(1)}. Trend filter needs price above, and
+      SMAs stacked, ${smaFastPeriod} > ${smaPeriod} > ${trendSmaPeriod}-day.
     </p>
     <div class="chart-legend">
       <span><span class="legend-dot" style="background: #60a5fa;"></span>Close</span>
       <span><span class="legend-dot" style="background: #ff6b4a;"></span>Fitted regression</span>
-      ${smaLegend}
-      ${trendSmaLegend}
+      ${sma50Legend}
+      ${sma100Legend}
+      ${sma200Legend}
     </div>
     <div class="ticker-detail-chart"></div>
   `;
@@ -101,7 +154,8 @@ function buildDetailRow(stock, lookbackDays, smaPeriod, trendSmaPeriod) {
   return row;
 }
 
-function renderEquityTable(tbodyEl, stocks, lookbackDays, smaPeriod, trendSmaPeriod) {
+function renderEquityTable(tbodyEl, stocks, lookbackDays, smaFastPeriod, smaPeriod, trendSmaPeriod) {
+  disposeDetailCharts();
   tbodyEl.innerHTML = "";
   for (const stock of stocks) {
     const isExpanded = equityTableState.expanded.has(stock.ticker);
@@ -117,7 +171,7 @@ function renderEquityTable(tbodyEl, stocks, lookbackDays, smaPeriod, trendSmaPer
     const gap = stock.excessive_gap
       ? `<span class="trend-fail">fail</span>`
       : `<span class="trend-pass">PASS</span>`;
-    const trendSma = stock.above_trend_sma
+    const trendAligned = stock.trend_aligned
       ? `<span class="trend-pass">PASS</span>`
       : `<span class="trend-fail">fail</span>`;
 
@@ -129,7 +183,7 @@ function renderEquityTable(tbodyEl, stocks, lookbackDays, smaPeriod, trendSmaPer
       <td>${rSquared}</td>
       <td>${momentum}</td>
       <td>${gap}</td>
-      <td>${trendSma}</td>
+      <td>${trendAligned}</td>
       <td>${(stock.target_weight * 100).toFixed(2)}%</td>
     `;
     row.addEventListener("click", () => {
@@ -143,7 +197,7 @@ function renderEquityTable(tbodyEl, stocks, lookbackDays, smaPeriod, trendSmaPer
     tbodyEl.appendChild(row);
 
     if (isExpanded) {
-      const detailRow = buildDetailRow(stock, lookbackDays, smaPeriod, trendSmaPeriod);
+      const detailRow = buildDetailRow(stock, lookbackDays, smaFastPeriod, smaPeriod, trendSmaPeriod);
       tbodyEl.appendChild(detailRow);
       if (stock.chart) {
         renderRegressionChart(detailRow.querySelector(".ticker-detail-chart"), stock.chart);
@@ -189,6 +243,7 @@ function applyEquityTableFilters() {
     document.getElementById("equity-table-body"),
     rows,
     equityTableState.regressionLookbackDays,
+    equityTableState.smaFastPeriod,
     equityTableState.smaPeriod,
     equityTableState.trendSmaPeriod
   );
@@ -280,7 +335,8 @@ async function loadEquityMomentum() {
       `ATR-adjusted exponential regression (${data.regression_lookback_days}-day lookback) ranked across ` +
       `all ${data.universe_size} ${data.universe} stocks. Qualified by momentum score > 0, a gap filter ` +
       `(no single-day move over ${(data.gap_threshold * 100).toFixed(0)}% in ${data.gap_lookback_days} days), ` +
-      `and price above its own ${data.trend_sma_period}-day SMA ` +
+      `and a confirmed trend (price above, and SMAs stacked, ${data.sma_fast_period} > ${data.sma_period} > ` +
+      `${data.trend_sma_period}-day) ` +
       `— ${qualifiedCount} qualify today, ${data.positions_held} fit in the book. ` +
       `Risk factor ${(data.risk_factor * 100).toFixed(2)}% per ATR move. Generated ${new Date(data.generated_at).toLocaleString()}.`;
 
@@ -293,6 +349,7 @@ async function loadEquityMomentum() {
 
     equityTableState.stocks = data.stocks;
     equityTableState.regressionLookbackDays = data.regression_lookback_days;
+    equityTableState.smaFastPeriod = data.sma_fast_period;
     equityTableState.smaPeriod = data.sma_period;
     equityTableState.trendSmaPeriod = data.trend_sma_period;
     setupEquityTableControls();

@@ -17,10 +17,11 @@ the account; the remainder is held as cash. There's no fixed position
 count: how many names make it in depends entirely on their ATR-implied
 weights.
 
-Stocks must also trade above their own trailing 200-day SMA to
-qualify — a stock-level trend filter on top of the momentum score, so a
-name whose regression still looks positive after rolling over recently
-doesn't get bought.
+Stocks must also be in a confirmed multi-timeframe uptrend to qualify:
+price above its own 50-, 100-, and 200-day SMAs, and those SMAs stacked
+fast-over-slow (50-day > 100-day > 200-day). This stock-level trend
+filter sits on top of the momentum score, so a name whose regression
+still looks positive after rolling over recently doesn't get bought.
 
 A market-level regime filter sits on top of all of this: new positions
 are only taken while the S&P 500 (via SPY) is above its own 200-day
@@ -52,6 +53,7 @@ REGRESSION_LOOKBACK_DAYS = 90
 GAP_LOOKBACK_DAYS = 90
 GAP_THRESHOLD = 0.15
 
+SMA_FAST_PERIOD = 50
 SMA_PERIOD = 100
 TREND_SMA_PERIOD = 200
 
@@ -61,15 +63,31 @@ MARKET_SMA_PERIOD = 200
 OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "equity_momentum.json"
 
 
+def is_trend_aligned(price: float, sma_50: float, sma_100: float, sma_200: float) -> bool:
+    """Price above all three SMAs, and the SMAs themselves stacked
+    fast-over-slow (50 > 100 > 200) — a multi-timeframe uptrend, not
+    just a single moving-average crossover.
+
+    A chained comparison: `price > sma_50 > sma_100 > sma_200` implies
+    every pairwise condition (price above each SMA, and each faster SMA
+    above every slower one) by transitivity. NaN (insufficient history
+    for one of the SMAs) always fails.
+    """
+    if pd.isna(sma_50) or pd.isna(sma_100) or pd.isna(sma_200):
+        return False
+    return price > sma_50 > sma_100 > sma_200
+
+
 def qualify_and_rank(table: pd.DataFrame) -> pd.DataFrame:
-    """Positive momentum, no excessive gap, and price above its own trend
-    SMA, ranked by momentum score descending.
+    """Positive momentum, no excessive gap, and a confirmed trend
+    (price above, and SMAs stacked fast-over-slow), ranked by momentum
+    score descending.
 
     A NaN score (insufficient history) fails the `> 0` comparison and is
     excluded automatically.
     """
     qualified = table[
-        (table["Momentum Score"] > 0) & ~table["Excessive Gap"] & table["Above Trend SMA"]
+        (table["Momentum Score"] > 0) & ~table["Excessive Gap"] & table["Trend Aligned"]
     ]
     return qualified.sort_values("Momentum Score", ascending=False)
 
@@ -94,16 +112,22 @@ def _safe_float(value) -> float | None:
     return float(value) if pd.notna(value) else None
 
 
+def _windowed_series(series: pd.Series, window: pd.Series) -> list[float | None]:
+    aligned = series.reindex(window.index)
+    return [round(float(v), 4) if pd.notna(v) else None for v in aligned.to_numpy()]
+
+
 def regression_chart_payload(
     close: pd.Series,
     reg: dict | None,
     lookback: int,
-    sma: pd.Series | None = None,
-    trend_sma: pd.Series | None = None,
+    sma_50: pd.Series | None = None,
+    sma_100: pd.Series | None = None,
+    sma_200: pd.Series | None = None,
 ) -> dict | None:
     """Trailing `lookback`-day close prices alongside the fitted exponential
-    regression curve (and, if given, a simple moving average and/or a
-    trend-filter SMA), for charting the momentum score's regression fit.
+    regression curve (and, if given, the 50/100/200-day SMAs), for
+    charting the momentum score's regression fit and the trend filter.
 
     Returns None when there isn't enough history for a regression (`reg`
     is None), mirroring the momentum score itself being unavailable.
@@ -120,14 +144,12 @@ def regression_chart_payload(
         "close": [round(float(v), 4) for v in window.to_numpy()],
         "fitted": [round(float(v), 4) for v in fitted],
     }
-    if sma is not None:
-        sma_window = sma.reindex(window.index)
-        payload["sma"] = [round(float(v), 4) if pd.notna(v) else None for v in sma_window.to_numpy()]
-    if trend_sma is not None:
-        trend_sma_window = trend_sma.reindex(window.index)
-        payload["trend_sma"] = [
-            round(float(v), 4) if pd.notna(v) else None for v in trend_sma_window.to_numpy()
-        ]
+    if sma_50 is not None:
+        payload["sma_50"] = _windowed_series(sma_50, window)
+    if sma_100 is not None:
+        payload["sma_100"] = _windowed_series(sma_100, window)
+    if sma_200 is not None:
+        payload["sma_200"] = _windowed_series(sma_200, window)
     return payload
 
 
@@ -153,10 +175,11 @@ def build_json_payload(
                 "momentum_score": _safe_float(row["Momentum Score"]),
                 "target_weight": _safe_float(row["Target Weight"]),
                 "excessive_gap": bool(row["Excessive Gap"]),
+                "sma_50": _safe_float(row["SMA 50"]),
                 "sma_100": _safe_float(row["SMA 100"]),
                 "above_sma_100": bool(row["Above SMA 100"]),
-                "trend_sma": _safe_float(row["Trend SMA"]),
-                "above_trend_sma": bool(row["Above Trend SMA"]),
+                "sma_200": _safe_float(row["SMA 200"]),
+                "trend_aligned": bool(row["Trend Aligned"]),
                 "qualifies": ticker in qualified_tickers,
                 "allocation_weight": weights.get(ticker, 0.0),
                 "chart": chart_data.get(ticker),
@@ -170,6 +193,7 @@ def build_json_payload(
         "regression_lookback_days": REGRESSION_LOOKBACK_DAYS,
         "gap_lookback_days": GAP_LOOKBACK_DAYS,
         "gap_threshold": GAP_THRESHOLD,
+        "sma_fast_period": SMA_FAST_PERIOD,
         "sma_period": SMA_PERIOD,
         "trend_sma_period": TREND_SMA_PERIOD,
         "market_regime": market,
@@ -193,12 +217,19 @@ def main():
         atr = float(average_true_range(data, ATR_PERIOD).iloc[-1])
         reg = exponential_regression(close, lookback=REGRESSION_LOOKBACK_DAYS)
         excessive_gap = has_excessive_gap(close, GAP_LOOKBACK_DAYS, GAP_THRESHOLD)
+        sma_50_series = simple_moving_average(close, SMA_FAST_PERIOD)
+        sma_50 = sma_50_series.iloc[-1]
         sma_100_series = simple_moving_average(close, SMA_PERIOD)
         sma_100 = sma_100_series.iloc[-1]
-        trend_sma_series = simple_moving_average(close, TREND_SMA_PERIOD)
-        trend_sma = trend_sma_series.iloc[-1]
+        sma_200_series = simple_moving_average(close, TREND_SMA_PERIOD)
+        sma_200 = sma_200_series.iloc[-1]
         chart_data[ticker] = regression_chart_payload(
-            close, reg, REGRESSION_LOOKBACK_DAYS, sma=sma_100_series, trend_sma=trend_sma_series
+            close,
+            reg,
+            REGRESSION_LOOKBACK_DAYS,
+            sma_50=sma_50_series,
+            sma_100=sma_100_series,
+            sma_200=sma_200_series,
         )
 
         records.append(
@@ -212,10 +243,11 @@ def main():
                 "Momentum Score": reg["momentum_score"] if reg else None,
                 "Target Weight": target_weight(price, atr, RISK_FACTOR),
                 "Excessive Gap": excessive_gap,
+                "SMA 50": sma_50,
                 "SMA 100": sma_100,
                 "Above SMA 100": pd.notna(sma_100) and price > sma_100,
-                "Trend SMA": trend_sma,
-                "Above Trend SMA": pd.notna(trend_sma) and price > trend_sma,
+                "SMA 200": sma_200,
+                "Trend Aligned": is_trend_aligned(price, sma_50, sma_100, sma_200),
             }
         )
 
@@ -245,10 +277,11 @@ def main():
     display["Momentum Score"] = display["Momentum Score"].map(lambda x: f"{x:+.1f}" if pd.notna(x) else "n/a")
     display["Target Weight"] = display["Target Weight"].map(lambda x: f"{x:.2%}")
     display["Excessive Gap"] = display["Excessive Gap"].map(lambda x: "fail" if x else "PASS")
+    display["SMA 50"] = display["SMA 50"].map(lambda x: f"${x:,.2f}" if pd.notna(x) else "n/a")
     display["SMA 100"] = display["SMA 100"].map(lambda x: f"${x:,.2f}" if pd.notna(x) else "n/a")
     display["Above SMA 100"] = display["Above SMA 100"].map(lambda x: "PASS" if x else "fail")
-    display["Trend SMA"] = display["Trend SMA"].map(lambda x: f"${x:,.2f}" if pd.notna(x) else "n/a")
-    display["Above Trend SMA"] = display["Above Trend SMA"].map(lambda x: "PASS" if x else "fail")
+    display["SMA 200"] = display["SMA 200"].map(lambda x: f"${x:,.2f}" if pd.notna(x) else "n/a")
+    display["Trend Aligned"] = display["Trend Aligned"].map(lambda x: "PASS" if x else "fail")
     print(display.to_string())
 
     regime_label = "BULL" if bull else "BEAR"
@@ -263,7 +296,8 @@ def main():
 
     print(
         f"\nAllocation ({len(weights)} positions, qualified by momentum score > 0, the gap filter, "
-        f"and price above its {TREND_SMA_PERIOD}-day SMA):"
+        f"and a confirmed trend — price above its {SMA_FAST_PERIOD}/{SMA_PERIOD}/{TREND_SMA_PERIOD}-day "
+        f"SMAs, stacked fast-over-slow):"
     )
     if not bull:
         print("  Bear market — no new positions. 100% cash.")
