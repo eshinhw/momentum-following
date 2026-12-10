@@ -169,11 +169,11 @@ function renderEquityTable(tbodyEl, stocks, lookbackDays, smaFastPeriod, smaPeri
     const rSquared = stock.r_squared === null ? "n/a" : stock.r_squared.toFixed(3);
     const momentum = stock.momentum_score === null ? "n/a" : `${stock.momentum_score >= 0 ? "+" : ""}${stock.momentum_score.toFixed(1)}`;
     const gap = stock.excessive_gap
-      ? `<span class="trend-fail">fail</span>`
+      ? `<span class="trend-fail">FAIL</span>`
       : `<span class="trend-pass">PASS</span>`;
     const trendAligned = stock.trend_aligned
       ? `<span class="trend-pass">PASS</span>`
-      : `<span class="trend-fail">fail</span>`;
+      : `<span class="trend-fail">FAIL</span>`;
 
     row.innerHTML = `
       <td><span class="row-toggle">${isExpanded ? "▾" : "▸"}</span>${stock.ticker}</td>
