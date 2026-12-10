@@ -11,10 +11,15 @@ import pytest
 
 from momentum_following.data.equity_momentum import allocate_weights, qualify_and_rank, regression_chart_payload
 from momentum_following.data.momentum_demo import exponential_regression
+from momentum_following.data.prices import simple_moving_average
 
 
 def make_table(
-    scores: dict[str, float], price: float = 100.0, atr: float = 2.0, gap: bool = False
+    scores: dict[str, float],
+    price: float = 100.0,
+    atr: float = 2.0,
+    gap: bool = False,
+    above_trend_sma: bool = True,
 ) -> pd.DataFrame:
     return pd.DataFrame(
         {
@@ -22,6 +27,7 @@ def make_table(
             "ATR": {label: atr for label in scores},
             "Momentum Score": scores,
             "Excessive Gap": {label: gap for label in scores},
+            "Above Trend SMA": {label: above_trend_sma for label in scores},
         }
     )
 
@@ -41,6 +47,13 @@ def test_qualify_and_rank_excludes_nan_scores():
 def test_qualify_and_rank_excludes_excessive_gap():
     table = make_table({"A": 5.0, "B": 4.0})
     table.loc["B", "Excessive Gap"] = True
+    selected = qualify_and_rank(table)
+    assert set(selected.index) == {"A"}
+
+
+def test_qualify_and_rank_excludes_stocks_below_trend_sma():
+    table = make_table({"A": 5.0, "B": 4.0})
+    table.loc["B", "Above Trend SMA"] = False
     selected = qualify_and_rank(table)
     assert set(selected.index) == {"A"}
 
@@ -94,6 +107,7 @@ def test_allocate_weights_gives_lower_atr_a_bigger_weight():
             "ATR": {"LowVol": 1.0, "HighVol": 5.0},
             "Momentum Score": {"LowVol": 1.0, "HighVol": 2.0},
             "Excessive Gap": {"LowVol": False, "HighVol": False},
+            "Above Trend SMA": {"LowVol": True, "HighVol": True},
         }
     )
     ranked = qualify_and_rank(table)
@@ -121,3 +135,30 @@ def test_regression_chart_payload_fitted_curve_matches_clean_exponential_series(
 def test_regression_chart_payload_none_when_regression_is_none():
     close = pd.Series(100.0 * 1.001 ** np.arange(30))
     assert regression_chart_payload(close, None, lookback=90) is None
+
+
+def test_regression_chart_payload_includes_aligned_sma_when_given():
+    n_days = 220
+    dates = pd.bdate_range("2024-01-01", periods=n_days)
+    close = pd.Series(100.0 * 1.001 ** np.arange(n_days), index=dates)
+    reg = exponential_regression(close, lookback=90)
+    sma = simple_moving_average(close, period=100)
+
+    payload = regression_chart_payload(close, reg, lookback=90, sma=sma)
+
+    assert len(payload["sma"]) == 90
+    expected = sma.reindex(close.iloc[-90:].index)
+    for actual, value in zip(payload["sma"], expected.to_numpy()):
+        assert actual == pytest.approx(float(value), rel=1e-6)
+
+
+def test_regression_chart_payload_omits_sma_when_not_given():
+    daily_rate = 0.0015
+    n_days = 120
+    dates = pd.bdate_range("2024-01-01", periods=n_days)
+    close = pd.Series(100.0 * (1 + daily_rate) ** np.arange(n_days), index=dates)
+    reg = exponential_regression(close, lookback=90)
+
+    payload = regression_chart_payload(close, reg, lookback=90)
+
+    assert "sma" not in payload

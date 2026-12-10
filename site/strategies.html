@@ -39,6 +39,7 @@
           <input type="search" id="equity-search" class="table-search" placeholder="Filter by ticker…" />
           <label class="checkbox-label"><input type="checkbox" id="equity-filter-qualified" /> Qualified only</label>
           <label class="checkbox-label"><input type="checkbox" id="equity-filter-allocated" /> Allocated only</label>
+          <label class="checkbox-label"><input type="checkbox" id="equity-filter-above-sma" /> Above 100d SMA</label>
           <span class="table-controls-count" id="equity-table-count"></span>
         </div>
         <div class="table-scroll">
@@ -52,6 +53,7 @@
                 <th data-sort="r_squared" data-sort-dir="desc">R²</th>
                 <th data-sort="momentum_score" data-sort-dir="desc">Momentum score</th>
                 <th data-sort="excessive_gap" data-sort-dir="asc">Gap filter</th>
+                <th data-sort="above_trend_sma" data-sort-dir="desc">Trend filter</th>
                 <th data-sort="target_weight" data-sort-dir="desc">Target weight</th>
               </tr>
             </thead>

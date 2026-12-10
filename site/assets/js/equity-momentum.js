@@ -5,6 +5,7 @@ const equityTableState = {
   search: "",
   qualifiedOnly: false,
   allocatedOnly: false,
+  aboveSmaOnly: false,
   expanded: new Set(),
 };
 
@@ -34,6 +35,15 @@ function renderRegressionChart(containerEl, chart) {
   });
   fittedSeries.setData(chart.dates.map((date, i) => ({ time: date, value: chart.fitted[i] })));
 
+  if (chart.sma) {
+    const smaSeries = lwChart.addLineSeries({ color: "#4ade80", lineWidth: 2 });
+    smaSeries.setData(
+      chart.dates
+        .map((date, i) => ({ time: date, value: chart.sma[i] }))
+        .filter((point) => point.value !== null)
+    );
+  }
+
   lwChart.timeScale().fitContent();
 
   new ResizeObserver(() => {
@@ -43,11 +53,11 @@ function renderRegressionChart(containerEl, chart) {
   return lwChart;
 }
 
-function buildDetailRow(stock, lookbackDays) {
+function buildDetailRow(stock, lookbackDays, smaPeriod) {
   const row = document.createElement("tr");
   row.className = "ticker-detail";
   const cell = document.createElement("td");
-  cell.colSpan = 8;
+  cell.colSpan = 9;
 
   if (!stock.chart) {
     cell.innerHTML = `<p class="ticker-detail-meta">Not enough price history for a ${lookbackDays}-day regression chart.</p>`;
@@ -57,6 +67,9 @@ function buildDetailRow(stock, lookbackDays) {
 
   const slope = stock.annualized_slope_pct >= 0 ? "+" : "";
   const momentum = stock.momentum_score >= 0 ? "+" : "";
+  const smaLegend = stock.chart.sma
+    ? `<span><span class="legend-dot" style="background: #4ade80;"></span>${smaPeriod}d SMA</span>`
+    : "";
   cell.innerHTML = `
     <p class="ticker-detail-meta">
       ${stock.ticker} — ${lookbackDays}-day exponential regression: annualized slope
@@ -66,6 +79,7 @@ function buildDetailRow(stock, lookbackDays) {
     <div class="chart-legend">
       <span><span class="legend-dot" style="background: #60a5fa;"></span>Close</span>
       <span><span class="legend-dot" style="background: #ff6b4a;"></span>Fitted regression</span>
+      ${smaLegend}
     </div>
     <div class="ticker-detail-chart"></div>
   `;
@@ -73,7 +87,7 @@ function buildDetailRow(stock, lookbackDays) {
   return row;
 }
 
-function renderEquityTable(tbodyEl, stocks, lookbackDays) {
+function renderEquityTable(tbodyEl, stocks, lookbackDays, smaPeriod) {
   tbodyEl.innerHTML = "";
   for (const stock of stocks) {
     const isExpanded = equityTableState.expanded.has(stock.ticker);
@@ -89,6 +103,9 @@ function renderEquityTable(tbodyEl, stocks, lookbackDays) {
     const gap = stock.excessive_gap
       ? `<span class="trend-fail">fail</span>`
       : `<span class="trend-pass">PASS</span>`;
+    const trendSma = stock.above_trend_sma
+      ? `<span class="trend-pass">PASS</span>`
+      : `<span class="trend-fail">fail</span>`;
 
     row.innerHTML = `
       <td><span class="row-toggle">${isExpanded ? "▾" : "▸"}</span>${stock.ticker}</td>
@@ -98,6 +115,7 @@ function renderEquityTable(tbodyEl, stocks, lookbackDays) {
       <td>${rSquared}</td>
       <td>${momentum}</td>
       <td>${gap}</td>
+      <td>${trendSma}</td>
       <td>${(stock.target_weight * 100).toFixed(2)}%</td>
     `;
     row.addEventListener("click", () => {
@@ -111,7 +129,7 @@ function renderEquityTable(tbodyEl, stocks, lookbackDays) {
     tbodyEl.appendChild(row);
 
     if (isExpanded) {
-      const detailRow = buildDetailRow(stock, lookbackDays);
+      const detailRow = buildDetailRow(stock, lookbackDays, smaPeriod);
       tbodyEl.appendChild(detailRow);
       if (stock.chart) {
         renderRegressionChart(detailRow.querySelector(".ticker-detail-chart"), stock.chart);
@@ -126,7 +144,7 @@ function sortValue(stock, key) {
 }
 
 function applyEquityTableFilters() {
-  const { stocks, sortKey, sortDir, search, qualifiedOnly, allocatedOnly } = equityTableState;
+  const { stocks, sortKey, sortDir, search, qualifiedOnly, allocatedOnly, aboveSmaOnly } = equityTableState;
 
   let rows = stocks;
   if (search) {
@@ -137,6 +155,9 @@ function applyEquityTableFilters() {
   }
   if (allocatedOnly) {
     rows = rows.filter((stock) => stock.allocation_weight > 0);
+  }
+  if (aboveSmaOnly) {
+    rows = rows.filter((stock) => stock.above_sma_100);
   }
 
   rows = rows.slice().sort((a, b) => {
@@ -150,7 +171,12 @@ function applyEquityTableFilters() {
     return 0;
   });
 
-  renderEquityTable(document.getElementById("equity-table-body"), rows, equityTableState.regressionLookbackDays);
+  renderEquityTable(
+    document.getElementById("equity-table-body"),
+    rows,
+    equityTableState.regressionLookbackDays,
+    equityTableState.smaPeriod
+  );
 
   const countEl = document.getElementById("equity-table-count");
   if (countEl) {
@@ -164,6 +190,7 @@ function setupEquityTableControls() {
   const searchEl = document.getElementById("equity-search");
   const qualifiedEl = document.getElementById("equity-filter-qualified");
   const allocatedEl = document.getElementById("equity-filter-allocated");
+  const aboveSmaEl = document.getElementById("equity-filter-above-sma");
 
   searchEl.addEventListener("input", () => {
     equityTableState.search = searchEl.value.trim().toLowerCase();
@@ -175,6 +202,10 @@ function setupEquityTableControls() {
   });
   allocatedEl.addEventListener("change", () => {
     equityTableState.allocatedOnly = allocatedEl.checked;
+    applyEquityTableFilters();
+  });
+  aboveSmaEl.addEventListener("change", () => {
+    equityTableState.aboveSmaOnly = aboveSmaEl.checked;
     applyEquityTableFilters();
   });
 
@@ -232,8 +263,9 @@ async function loadEquityMomentum() {
     const qualifiedCount = data.stocks.filter((stock) => stock.qualifies).length;
     metaEl.textContent =
       `ATR-adjusted exponential regression (${data.regression_lookback_days}-day lookback) ranked across ` +
-      `all ${data.universe_size} ${data.universe} stocks. Qualified by momentum score > 0 and a gap filter ` +
-      `(no single-day move over ${(data.gap_threshold * 100).toFixed(0)}% in ${data.gap_lookback_days} days) ` +
+      `all ${data.universe_size} ${data.universe} stocks. Qualified by momentum score > 0, a gap filter ` +
+      `(no single-day move over ${(data.gap_threshold * 100).toFixed(0)}% in ${data.gap_lookback_days} days), ` +
+      `and price above its own ${data.trend_sma_period}-day SMA ` +
       `— ${qualifiedCount} qualify today, ${data.positions_held} fit in the book. ` +
       `Risk factor ${(data.risk_factor * 100).toFixed(2)}% per ATR move. Generated ${new Date(data.generated_at).toLocaleString()}.`;
 
@@ -246,6 +278,7 @@ async function loadEquityMomentum() {
 
     equityTableState.stocks = data.stocks;
     equityTableState.regressionLookbackDays = data.regression_lookback_days;
+    equityTableState.smaPeriod = data.sma_period;
     setupEquityTableControls();
     applyEquityTableFilters();
     renderAllocation(document.getElementById("allocation-list"), data.stocks, data.cash_fraction, market.is_bull);

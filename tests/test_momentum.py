@@ -10,7 +10,13 @@ import pandas as pd
 import pytest
 
 from momentum_following.data.momentum_demo import exponential_regression, momentum_12_1, target_weight, trailing_return
-from momentum_following.data.prices import average_true_range, has_excessive_gap, is_bull_market, passes_trend_filter
+from momentum_following.data.prices import (
+    average_true_range,
+    has_excessive_gap,
+    is_bull_market,
+    passes_trend_filter,
+    simple_moving_average,
+)
 
 
 def test_exponential_regression_recovers_exact_growth_rate():
@@ -68,6 +74,20 @@ def test_momentum_12_1_skips_the_most_recent_month():
     result = momentum_12_1(close)
     expected = close.iloc[-22] / close.iloc[-253] - 1
     assert result == pytest.approx(expected)
+
+
+def test_simple_moving_average_on_constant_series():
+    close = pd.Series(np.full(150, 100.0))
+    sma = simple_moving_average(close, period=100)
+    assert sma.iloc[-1] == pytest.approx(100.0)
+    assert sma.iloc[:99].isna().all()
+
+
+def test_simple_moving_average_matches_known_mean_on_a_ramp():
+    close = pd.Series(np.arange(1, 201, dtype=float))  # 1..200
+    sma = simple_moving_average(close, period=100)
+    # Last 100 values are 101..200, whose mean is 150.5.
+    assert sma.iloc[-1] == pytest.approx(150.5)
 
 
 def test_average_true_range_on_constant_daily_range():

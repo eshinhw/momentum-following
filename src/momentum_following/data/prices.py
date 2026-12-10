@@ -21,6 +21,10 @@ def save_raw_prices(ticker: str, data: pd.DataFrame) -> Path:
     return path
 
 
+def simple_moving_average(close: pd.Series, period: int) -> pd.Series:
+    return close.rolling(period).mean()
+
+
 def average_true_range(data: pd.DataFrame, period: int = 20) -> pd.Series:
     """N-day simple average of the daily true range, as used in "Stocks on the Move"."""
     prev_close = data["Close"].shift(1)
