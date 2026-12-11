@@ -1,30 +1,29 @@
-""""Bullish SMA" — a four-timeframe stacked moving-average trend strategy.
+""""Bullish SMA" — a moving-average trend strategy, in three entry-rule
+variants backtested side by side. `is_stacked_20_50` is the official one
+live on the site: price above its own 20-day SMA, and the 20-day SMA
+above the 50-day SMA. It won on every return and risk-adjusted metric in
+backtesting against the other two, and re-enters faster after a
+drawdown since it doesn't wait for the 100/200-day SMAs to catch up.
 
-Entry: price above its own 20-day SMA, and the SMAs themselves stacked
-fast-over-slow (20 > 50 > 100 > 200-day) — a fuller version of Clenow's
-dual/triple-SMA trend filter, used here as the entire entry signal
-rather than a filter layered on top of a momentum regression.
+`is_stacked` (the original, stricter spec: 20 > 50 > 100 > 200-day, all
+stacked fast-over-slow) and `is_stacked_20_50_above_200` (20/50 plus a
+price-above-200-day long-term filter, dropping only the 100-day
+requirement) are kept as comparison baselines on the chart, not used
+for the live strategy.
 
-Hold: once bought, a position is kept regardless of price dipping back
-below its 20-day SMA, or the slower SMAs' stacking loosening — neither
-of those triggers a sale on its own.
+Hold (all three variants): once bought, a position is kept regardless
+of price dipping back below its 20-day SMA, or the slower SMAs'
+stacking loosening — neither of those triggers a sale on its own.
 
-Exit: sold only when the 20-day SMA crosses below the 50-day SMA. This
-is deliberately narrower than the entry condition — nothing else forces
-a sale, exactly as specified.
+Exit (all three variants): sold only when the 20-day SMA crosses below
+the 50-day SMA (`crossed_down`). This is deliberately narrower than the
+entry condition — nothing else forces a sale.
 
 No momentum regression or market-regime gate is part of the entry/exit
 logic itself (unlike the equity momentum and ATH breakout strategies on
 this platform) — the SMA structure is the whole signal. A momentum
 score is still computed to rank candidates for the ATR-based position
 sizing when more stocks qualify than fit in the book.
-
-Two lighter-weight entry variants are also defined here, used by the
-backtest module to chart side-by-side comparisons: `is_stacked_20_50`
-(drop the 100/200-day requirement entirely) and
-`is_stacked_20_50_above_200` (drop only the 100-day requirement, keeping
-a long-term price-above-200-day-SMA filter). Both reuse the same exit
-rule (`crossed_down`).
 """
 
 import pandas as pd

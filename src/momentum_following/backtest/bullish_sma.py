@@ -15,6 +15,15 @@ ranked by momentum score when more stocks qualify than fit in the book.
 There's no market-regime gate and no gap filter — the SMA structure is
 the entire signal, exactly as specified. Benchmarked against buy-and-hold
 QQQ over the same window.
+
+Of the three entry-rule variants in `STRATEGY_VARIANTS`, "20/50 only" is
+the official one: it won on every return and risk-adjusted metric in
+backtesting (best Sharpe, CAGR, and total return of the three), and the
+simpler rule re-enters faster after a drawdown than the stricter
+100/200-day-stacked version. It's listed first, backs the live
+Allocation section (`primary_weight_history`), and is the production
+strategy. The other two variants are kept on the chart purely as
+reference comparisons.
 """
 
 import argparse
@@ -54,9 +63,10 @@ OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "bullish_s
 # `compute_snapshot` column that decides which stocks newly qualify; the
 # exit rule (20/50-day SMA crossover) and position sizing are identical
 # across all three — only how a stock earns its way into the book differs.
+# Listed with the official variant first (see module docstring).
 STRATEGY_VARIANTS = [
+    {"key": "stacked_20_50", "label": "20/50 only (official)", "column": "Stacked20_50"},
     {"key": "stacked_4ma", "label": "20/50/100/200 stacked", "column": "Stacked"},
-    {"key": "stacked_20_50", "label": "20/50 only", "column": "Stacked20_50"},
     {"key": "stacked_20_50_200", "label": "20/50 + price>200MA", "column": "Stacked20_50_200"},
 ]
 
@@ -117,8 +127,10 @@ def run_backtest(
     """Simulate the strategy and a QQQ buy-and-hold benchmark over the same dates.
 
     `stacked_column` selects which `compute_snapshot` column decides new
-    entries (see `STRATEGY_VARIANTS`) — defaults to the full 20/50/100/200
-    stack, the strategy's production entry rule.
+    entries (see `STRATEGY_VARIANTS`). Defaults to the full 20/50/100/200
+    stack for backward compatibility (this default is what the existing
+    state-machine test exercises) — the site's official entry rule is
+    "20/50 only", selected explicitly by `main()`, not by this default.
 
     Returns (strategy_equity, benchmark_equity, weight_history).
     """
@@ -186,7 +198,7 @@ def build_json_payload(
 ) -> dict:
     """`strategy_runs` is a list of {"key", "label", "equity": pd.Series}
     — one per entry in `STRATEGY_VARIANTS`. `primary_weight_history` (the
-    production 20/50/100/200 variant's) backs `avg_positions_held` and
+    official 20/50-only variant's) backs `avg_positions_held` and
     `last_rebalance`, since that's the strategy actually "live" on the site.
     """
     avg_positions = (
@@ -254,12 +266,12 @@ def main():
     for variant in STRATEGY_VARIANTS:
         strategy, benchmark, weight_history = run_backtest(ohlcv, rebalance_dates, stacked_column=variant["column"])
         strategy_runs.append({"key": variant["key"], "label": variant["label"], "equity": strategy})
-        if variant["column"] == "Stacked":
+        if variant["column"] == "Stacked20_50":
             primary_weight_history = weight_history
         print(f"\n{variant['label']}: ", compute_metrics(strategy))
 
     avg_positions = sum(len(entry["weights"]) for entry in primary_weight_history) / len(primary_weight_history)
-    print(f"\nAverage positions held (production variant): {avg_positions:.1f}")
+    print(f"\nAverage positions held (official variant): {avg_positions:.1f}")
     print("Benchmark: ", compute_metrics(benchmark))
 
     payload = build_json_payload(strategy_runs, benchmark, primary_weight_history, freq=args.freq)

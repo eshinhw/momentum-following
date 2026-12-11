@@ -66,12 +66,12 @@ async function loadBullishSma() {
     const data = await res.json();
 
     metaEl.textContent =
-      `Three entry-rule variants compared side by side, all exiting only on a 20-day SMA cross below ` +
-      `the 50-day: the production rule (price above a stacked 20/50/100/200-day SMA), a looser 20/50-only ` +
-      `version, and a middle ground that drops the 100-day SMA but keeps a price-above-200-day-SMA filter. ` +
-      `${data.rebalance_count} ${data.rebalance_frequency} rebalances across the ${data.universe} universe. ` +
-      `Allocation below reflects the production (20/50/100/200) variant, averaging ${data.avg_positions_held} ` +
-      `positions held. Generated ${new Date(data.generated_at).toLocaleString()}.`;
+      `Buy when price is above its 20-day SMA and the 20-day SMA is above the 50-day SMA; hold through ` +
+      `price dips; sell only on a 20-day SMA cross below the 50-day. Two stricter variants — requiring a ` +
+      `fuller 20/50/100/200-day SMA stack, or a long-term price-above-200-day-SMA filter — are charted ` +
+      `alongside it for comparison, but underperformed it on every return and risk-adjusted metric in ` +
+      `backtesting. ${data.rebalance_count} ${data.rebalance_frequency} rebalances across the ${data.universe} ` +
+      `universe, averaging ${data.avg_positions_held} positions held. Generated ${new Date(data.generated_at).toLocaleString()}.`;
 
     if (data.last_rebalance) {
       renderBullishSmaAllocation(
