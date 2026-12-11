@@ -1,7 +1,7 @@
-"""Historical backtest of the "Bullish SMA" strategy over the Nasdaq-100
+"""Historical backtest of the "Dual SMA Trend" strategy over the Nasdaq-100
 universe.
 
-Run with: python -m momentum_following.backtest.bullish_sma [--freq weekly|monthly]
+Run with: python -m momentum_following.backtest.dual_sma_trend [--freq weekly|monthly]
 
 Unlike the other backtests on this platform, this strategy's exits are
 path-dependent: a position, once bought, is only sold when its 20-day
@@ -35,7 +35,7 @@ import numpy as np
 import pandas as pd
 
 from momentum_following.backtest.equity_momentum import compute_metrics, select_rebalance_dates
-from momentum_following.data.bullish_sma import (
+from momentum_following.data.dual_sma_trend import (
     SMA_LONG_PERIOD,
     SMA_MID_PERIOD,
     SMA_SHORT_PERIOD,
@@ -57,7 +57,7 @@ REGRESSION_LOOKBACK_DAYS = 90
 MIN_HISTORY_DAYS = max(SMA_TREND_PERIOD, REGRESSION_LOOKBACK_DAYS)
 STARTING_VALUE = 100.0
 
-OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "bullish_sma_backtest.json"
+OUTPUT_PATH = Path(__file__).resolve().parents[3] / "site" / "data" / "dual_sma_trend_backtest.json"
 
 # Entry-rule variants charted side by side for comparison. Each names the
 # `compute_snapshot` column that decides which stocks newly qualify; the

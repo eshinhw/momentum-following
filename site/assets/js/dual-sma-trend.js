@@ -1,4 +1,4 @@
-function bullishSmaAllocationRow(label, weight, isCash) {
+function dualSmaTrendAllocationRow(label, weight, isCash) {
   const row = document.createElement("div");
   row.className = "allocation-row" + (isCash ? " is-cash" : "");
   row.innerHTML = `
@@ -9,18 +9,18 @@ function bullishSmaAllocationRow(label, weight, isCash) {
   return row;
 }
 
-function renderBullishSmaAllocation(containerEl, weights, cashFraction) {
+function renderDualSmaTrendAllocation(containerEl, weights, cashFraction) {
   containerEl.innerHTML = "";
   const tickers = Object.keys(weights).sort((a, b) => weights[b] - weights[a]);
   for (const ticker of tickers) {
-    containerEl.appendChild(bullishSmaAllocationRow(ticker, weights[ticker], false));
+    containerEl.appendChild(dualSmaTrendAllocationRow(ticker, weights[ticker], false));
   }
   if (cashFraction > 0 || tickers.length === 0) {
-    containerEl.appendChild(bullishSmaAllocationRow("Cash", cashFraction, true));
+    containerEl.appendChild(dualSmaTrendAllocationRow("Cash", cashFraction, true));
   }
 }
 
-const BULLISH_SMA_METRIC_LABELS = [
+const DUAL_SMA_TREND_METRIC_LABELS = [
   ["total_return_pct", "Total return", "%"],
   ["cagr_pct", "CAGR", "%"],
   ["volatility_pct", "Annualized volatility", "%"],
@@ -28,16 +28,16 @@ const BULLISH_SMA_METRIC_LABELS = [
   ["max_drawdown_pct", "Max drawdown", "%"],
 ];
 
-// One color per entry in STRATEGY_VARIANTS (backtest/bullish_sma.py), plus the benchmark.
-const BULLISH_SMA_SERIES_COLORS = ["#ff6b4a", "#34d399", "#c084fc", "#60a5fa"];
+// One color per entry in STRATEGY_VARIANTS (backtest/dual_sma_trend.py), plus the benchmark.
+const DUAL_SMA_TREND_SERIES_COLORS = ["#ff6b4a", "#34d399", "#c084fc", "#60a5fa"];
 
-function renderBullishSmaMetricsTable(tableEl, columns) {
+function renderDualSmaTrendMetricsTable(tableEl, columns) {
   tableEl.innerHTML = "";
   const header = document.createElement("tr");
   header.innerHTML = `<td></td>${columns.map((c) => `<td>${c.label}</td>`).join("")}`;
   tableEl.appendChild(header);
 
-  for (const [key, label, suffix] of BULLISH_SMA_METRIC_LABELS) {
+  for (const [key, label, suffix] of DUAL_SMA_TREND_METRIC_LABELS) {
     const format = (value) => (value === null || value === undefined ? "—" : `${value}${suffix}`);
     const row = document.createElement("tr");
     row.innerHTML = `<td>${label}</td>${columns.map((c) => `<td>${format(c.metrics[key])}</td>`).join("")}`;
@@ -45,7 +45,7 @@ function renderBullishSmaMetricsTable(tableEl, columns) {
   }
 }
 
-function renderBullishSmaLegend(containerEl, series) {
+function renderDualSmaTrendLegend(containerEl, series) {
   containerEl.innerHTML = "";
   for (const s of series) {
     const span = document.createElement("span");
@@ -54,14 +54,14 @@ function renderBullishSmaLegend(containerEl, series) {
   }
 }
 
-function renderBullishSmaChart(containerEl, series) {
+function renderDualSmaTrendChart(containerEl, series) {
   return renderBacktestChart(containerEl, series);
 }
 
-async function loadBullishSma() {
-  const metaEl = document.getElementById("bullish-sma-meta");
+async function loadDualSmaTrend() {
+  const metaEl = document.getElementById("dual-sma-trend-meta");
   try {
-    const res = await fetch("data/bullish_sma_backtest.json");
+    const res = await fetch("data/dual_sma_trend_backtest.json");
     if (!res.ok) throw new Error(`fetch failed: ${res.status}`);
     const data = await res.json();
 
@@ -74,41 +74,41 @@ async function loadBullishSma() {
       `universe, averaging ${data.avg_positions_held} positions held. Generated ${new Date(data.generated_at).toLocaleString()}.`;
 
     if (data.last_rebalance) {
-      renderBullishSmaAllocation(
-        document.getElementById("bullish-sma-allocation-list"),
+      renderDualSmaTrendAllocation(
+        document.getElementById("dual-sma-trend-allocation-list"),
         data.last_rebalance.weights,
         data.last_rebalance.cash_fraction
       );
-      document.getElementById("bullish-sma-allocation-date").textContent =
+      document.getElementById("dual-sma-trend-allocation-date").textContent =
         `As of ${data.last_rebalance.date}`;
     }
 
-    document.getElementById("bullish-sma-period").textContent = `${data.period.start} → ${data.period.end}`;
+    document.getElementById("dual-sma-trend-period").textContent = `${data.period.start} → ${data.period.end}`;
 
     const series = data.strategies.map((s, i) => ({
       name: s.label,
-      color: BULLISH_SMA_SERIES_COLORS[i],
+      color: DUAL_SMA_TREND_SERIES_COLORS[i],
       data: s.equity_curve,
       area: i === 0,
     }));
     series.push({
       name: data.benchmark.label,
-      color: BULLISH_SMA_SERIES_COLORS[BULLISH_SMA_SERIES_COLORS.length - 1],
+      color: DUAL_SMA_TREND_SERIES_COLORS[DUAL_SMA_TREND_SERIES_COLORS.length - 1],
       data: data.benchmark.equity_curve,
     });
 
-    renderBullishSmaLegend(document.getElementById("bullish-sma-legend"), series);
+    renderDualSmaTrendLegend(document.getElementById("dual-sma-trend-legend"), series);
 
-    renderBullishSmaMetricsTable(document.getElementById("bullish-sma-metrics"), [
+    renderDualSmaTrendMetricsTable(document.getElementById("dual-sma-trend-metrics"), [
       ...data.strategies.map((s) => ({ label: s.label, metrics: s.metrics })),
       { label: data.benchmark.label, metrics: data.benchmark.metrics },
     ]);
 
-    renderBullishSmaChart(document.getElementById("bullish-sma-chart"), series);
+    renderDualSmaTrendChart(document.getElementById("dual-sma-trend-chart"), series);
   } catch (err) {
-    metaEl.textContent = "Bullish SMA results are not available yet.";
+    metaEl.textContent = "Dual SMA Trend results are not available yet.";
     console.error(err);
   }
 }
 
-document.addEventListener("DOMContentLoaded", loadBullishSma);
+document.addEventListener("DOMContentLoaded", loadDualSmaTrend);

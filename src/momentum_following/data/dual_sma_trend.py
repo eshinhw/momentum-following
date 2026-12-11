@@ -1,4 +1,4 @@
-""""Bullish SMA" — a moving-average trend strategy, in three entry-rule
+""""Dual SMA Trend" — a moving-average trend strategy, in three entry-rule
 variants backtested side by side. `is_stacked_20_50` is the official one
 live on the site: price above its own 20-day SMA, and the 20-day SMA
 above the 50-day SMA. It won on every return and risk-adjusted metric in

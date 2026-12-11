@@ -1,4 +1,4 @@
-"""Verify the "Bullish SMA" backtest's path-dependent entry/hold/exit state
+"""Verify the "Dual SMA Trend" backtest's path-dependent entry/hold/exit state
 machine against a single synthetic ticker with a known price path:
 a long uptrend (establishes the stack), a brief pullback (should NOT
 trigger a sale), a sustained decline (should cross the 20-day SMA below
@@ -13,8 +13,8 @@ the test stays correct even if the synthetic path's shape changes.
 import numpy as np
 import pandas as pd
 
-from momentum_following.backtest.bullish_sma import MIN_HISTORY_DAYS, run_backtest
-from momentum_following.data.bullish_sma import (
+from momentum_following.backtest.dual_sma_trend import MIN_HISTORY_DAYS, run_backtest
+from momentum_following.data.dual_sma_trend import (
     SMA_LONG_PERIOD,
     SMA_MID_PERIOD,
     SMA_SHORT_PERIOD,
@@ -55,7 +55,7 @@ def _build_winner_close() -> pd.Series:
     return close
 
 
-def test_bullish_sma_backtest_state_machine():
+def test_dual_sma_trend_backtest_state_machine():
     winner_close = _build_winner_close()
     sma_short = simple_moving_average(winner_close, SMA_SHORT_PERIOD)
     sma_mid = simple_moving_average(winner_close, SMA_MID_PERIOD)

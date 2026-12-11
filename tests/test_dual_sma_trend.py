@@ -1,8 +1,8 @@
-"""Verify the "Bullish SMA" strategy's pure signal functions against known cases."""
+"""Verify the "Dual SMA Trend" strategy's pure signal functions against known cases."""
 
 import math
 
-from momentum_following.data.bullish_sma import (
+from momentum_following.data.dual_sma_trend import (
     crossed_down,
     is_stacked,
     is_stacked_20_50,

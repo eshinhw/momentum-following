@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Bullish SMA — Momentum Following</title>
+  <title>Dual SMA Trend — Momentum Following</title>
   <link rel="stylesheet" href="assets/css/style.css" />
 </head>
 <body>
@@ -20,7 +20,7 @@
             <li><a href="strategy-ath-breakout.html">ATH breakout<span class="nav-dropdown-sub">52-week-high momentum</span></a></li>
             <li><a href="strategy-vol-scaled-momentum.html">Vol-scaled momentum<span class="nav-dropdown-sub">Volatility-managed overlay</span></a></li>
             <li><a href="strategy-classic-momentum.html">Classic 12-1 momentum<span class="nav-dropdown-sub">Jegadeesh &amp; Titman</span></a></li>
-            <li><a href="strategy-bullish-sma.html">Bullish SMA<span class="nav-dropdown-sub">20/50-day SMA trend following</span></a></li>
+            <li><a href="strategy-dual-sma-trend.html">Dual SMA Trend<span class="nav-dropdown-sub">20/50-day SMA trend following</span></a></li>
           </ul>
         </li>
         <li><a href="research.html">Research</a></li>
@@ -31,26 +31,26 @@
   </header>
 
   <main class="container">
-    <h2 class="page-title">Bullish SMA: Nasdaq-100</h2>
-    <p class="page-intro" id="bullish-sma-meta">Loading Bullish SMA results&hellip;</p>
+    <h2 class="page-title">Dual SMA Trend: Nasdaq-100</h2>
+    <p class="page-intro" id="dual-sma-trend-meta">Loading Dual SMA Trend results&hellip;</p>
 
     <div class="result-block">
       <div class="result-block-header">
         <h3>Allocation <span class="tag tag-muted">Ranked greedy fill, fixed-fractional sizing</span></h3>
-        <span class="result-period" id="bullish-sma-allocation-date"></span>
+        <span class="result-period" id="dual-sma-trend-allocation-date"></span>
       </div>
-      <div class="allocation-list" id="bullish-sma-allocation-list"></div>
+      <div class="allocation-list" id="dual-sma-trend-allocation-list"></div>
     </div>
 
     <div class="result-block">
       <div class="result-block-header">
         <h3>Historical backtest <span class="tag tag-muted">Weekly rebalance</span></h3>
-        <span class="result-period" id="bullish-sma-period"></span>
+        <span class="result-period" id="dual-sma-trend-period"></span>
       </div>
-      <div class="chart" id="bullish-sma-chart"></div>
-      <div class="chart-legend" id="bullish-sma-legend"></div>
+      <div class="chart" id="dual-sma-trend-chart"></div>
+      <div class="chart-legend" id="dual-sma-trend-legend"></div>
       <div class="table-scroll">
-        <table class="metrics-table" id="bullish-sma-metrics"></table>
+        <table class="metrics-table" id="dual-sma-trend-metrics"></table>
       </div>
     </div>
   </main>
@@ -62,6 +62,6 @@
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
   <script src="assets/js/nav.js"></script>
   <script src="assets/js/backtest-chart.js"></script>
-  <script src="assets/js/bullish-sma.js"></script>
+  <script src="assets/js/dual-sma-trend.js"></script>
 </body>
 </html>
