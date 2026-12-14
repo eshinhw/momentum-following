@@ -45,6 +45,16 @@ function renderBacktestChart(containerEl, series) {
 
   const dates = series[0].data.map((point) => point.date);
 
+  const yearStarts = new Set();
+  let prevYear = null;
+  dates.forEach((date) => {
+    const year = date.slice(0, 4);
+    if (year !== prevYear) {
+      yearStarts.add(date);
+      prevYear = year;
+    }
+  });
+
   const echartSeries = series.map((s, index) => {
     const option = {
       name: s.name,
@@ -97,7 +107,12 @@ function renderBacktestChart(containerEl, series) {
       data: dates,
       boundaryGap: false,
       axisLine: { lineStyle: { color: "#2c3038" } },
-      axisLabel: { color: "#9a9fa6" },
+      axisLabel: {
+        color: "#9a9fa6",
+        hideOverlap: true,
+        interval: (index, value) => yearStarts.has(value),
+        formatter: (value) => value.slice(0, 4),
+      },
       splitLine: { show: false },
     },
     yAxis: {
