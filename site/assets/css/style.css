@@ -438,7 +438,7 @@ h2 {
 }
 
 .feature-card .btn {
-  margin-top: 20px;
+  margin-top: auto;
   align-self: flex-start;
 }
 
