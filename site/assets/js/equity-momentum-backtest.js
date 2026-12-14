@@ -45,6 +45,9 @@ async function loadEquityBacktest() {
     document.getElementById("equity-backtest-period").textContent =
       `${data.period.start} → ${data.period.end}`;
 
+    document.getElementById("equity-stat-period").textContent =
+      `Historical backtest: ${data.period.start} → ${data.period.end}`;
+
     renderStatStrip(document.getElementById("equity-stat-strip"), [
       { label: "CAGR", value: `${data.strategy.metrics.cagr_pct}%` },
       { label: "Sharpe ratio", value: `${data.strategy.metrics.sharpe_ratio}` },

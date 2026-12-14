@@ -85,6 +85,9 @@ async function loadDualSmaTrend() {
 
     document.getElementById("dual-sma-trend-period").textContent = `${data.period.start} → ${data.period.end}`;
 
+    document.getElementById("dual-sma-trend-stat-period").textContent =
+      `Historical backtest: ${data.period.start} → ${data.period.end}`;
+
     const officialMetrics = data.strategies[0].metrics;
     renderStatStrip(document.getElementById("dual-sma-trend-stat-strip"), [
       { label: "CAGR", value: `${officialMetrics.cagr_pct}%` },
