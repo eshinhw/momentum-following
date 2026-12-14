@@ -349,6 +349,12 @@ h2 {
   overflow: hidden;
 }
 
+@media (min-width: 721px) and (max-width: 1099px) {
+  .card-grid-quad {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 .card {
   background: var(--bg-elevated);
   padding: 24px;
