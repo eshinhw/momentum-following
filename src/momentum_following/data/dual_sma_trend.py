@@ -20,9 +20,9 @@ the 50-day SMA (`crossed_down`). This is deliberately narrower than the
 entry condition — nothing else forces a sale.
 
 No momentum regression or market-regime gate is part of the entry/exit
-logic itself (unlike the equity momentum and ATH breakout strategies on
-this platform) — the SMA structure is the whole signal. A momentum
-score is still computed to rank candidates for the ATR-based position
+logic itself (unlike the equity momentum strategy on this platform) —
+the SMA structure is the whole signal. A momentum score is still
+computed to rank candidates for the ATR-based position
 sizing when more stocks qualify than fit in the book.
 """
 
