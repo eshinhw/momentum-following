@@ -903,15 +903,11 @@ tr.ticker-detail td {
   }
 
   .nav-links {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
     flex-direction: column;
+    width: 100%;
     gap: 0;
     background: var(--bg-elevated);
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+    border-top: 1px solid var(--border);
     display: none;
   }
 
@@ -924,8 +920,12 @@ tr.ticker-detail td {
     border-top: 1px solid var(--border);
   }
 
+  .nav-links > li:first-child > a {
+    border-top: none;
+  }
+
   .nav {
-    position: relative;
+    flex-wrap: wrap;
   }
 
   .nav-caret {
