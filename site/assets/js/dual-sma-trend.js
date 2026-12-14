@@ -85,6 +85,14 @@ async function loadDualSmaTrend() {
 
     document.getElementById("dual-sma-trend-period").textContent = `${data.period.start} → ${data.period.end}`;
 
+    const officialMetrics = data.strategies[0].metrics;
+    renderStatStrip(document.getElementById("dual-sma-trend-stat-strip"), [
+      { label: "CAGR", value: `${officialMetrics.cagr_pct}%` },
+      { label: "Sharpe ratio", value: `${officialMetrics.sharpe_ratio}` },
+      { label: "Max drawdown", value: `${officialMetrics.max_drawdown_pct}%` },
+      { label: "Total return", value: `${officialMetrics.total_return_pct}%` },
+    ]);
+
     const series = data.strategies.map((s, i) => ({
       name: s.label,
       color: DUAL_SMA_TREND_SERIES_COLORS[i],

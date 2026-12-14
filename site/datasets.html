@@ -34,51 +34,66 @@
       the platform. New asset classes are added as strategies need them.
     </p>
 
-    <table>
-      <thead>
-        <tr>
-          <th>Dataset</th>
-          <th>Asset class</th>
-          <th>Frequency</th>
-          <th>History</th>
-          <th>Status</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>US equities (via Yahoo Finance)</td>
-          <td>Equities</td>
-          <td>Daily</td>
-          <td>2015–present</td>
-          <td><span class="tag">Live</span></td>
-        </tr>
-        <tr>
-          <td>Futures continuous contracts</td>
-          <td>Futures</td>
-          <td>Daily</td>
-          <td>—</td>
-          <td class="status-muted">Planned</td>
-        </tr>
-        <tr>
-          <td>FX spot rates</td>
-          <td>FX</td>
-          <td>Daily</td>
-          <td>—</td>
-          <td class="status-muted">Planned</td>
-        </tr>
-        <tr>
-          <td>Options implied volatility</td>
-          <td>Options</td>
-          <td>Daily</td>
-          <td>—</td>
-          <td class="status-muted">Planned</td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="table-panel">
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Asset class</th>
+            <th>Frequency</th>
+            <th>History</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>US equities (via Yahoo Finance)</td>
+            <td>Equities</td>
+            <td>Daily</td>
+            <td>2015–present</td>
+            <td><span class="tag">Live</span></td>
+          </tr>
+          <tr>
+            <td>Futures continuous contracts</td>
+            <td>Futures</td>
+            <td>Daily</td>
+            <td>—</td>
+            <td class="status-muted">Planned</td>
+          </tr>
+          <tr>
+            <td>FX spot rates</td>
+            <td>FX</td>
+            <td>Daily</td>
+            <td>—</td>
+            <td class="status-muted">Planned</td>
+          </tr>
+          <tr>
+            <td>Options implied volatility</td>
+            <td>Options</td>
+            <td>Daily</td>
+            <td>—</td>
+            <td class="status-muted">Planned</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
   </main>
 
-  <footer class="container">
-    &copy; 2026 Momentum Following. All rights reserved.
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="nav-brand" href="index.html">Momentum Following</a>
+        <p>Systematic momentum research, backtested against history and refreshed on a schedule.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="strategies.html">Strategies</a>
+        <a href="research.html">Research</a>
+        <a href="datasets.html">Datasets</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="footer-github" href="https://github.com/eshinhw/momentum-following">GitHub &#8599;</a>
+    </div>
+    <div class="container footer-bottom">&copy; 2026 Momentum Following. All rights reserved.</div>
   </footer>
 
   <script src="assets/js/nav.js"></script>

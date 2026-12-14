@@ -4,6 +4,19 @@
 // zoom/pan, and end-of-line value labels already established for the
 // per-stock detail charts elsewhere on the site.
 
+function renderStatStrip(containerEl, tiles) {
+  containerEl.innerHTML = tiles
+    .map(
+      (tile) => `
+    <div class="stat-tile">
+      <div class="stat-value">${tile.value}</div>
+      <div class="stat-label">${tile.label}</div>
+    </div>
+  `
+    )
+    .join("");
+}
+
 const backtestChartInstances = [];
 
 function disposeBacktestCharts() {

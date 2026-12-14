@@ -45,6 +45,13 @@ async function loadEquityBacktest() {
     document.getElementById("equity-backtest-period").textContent =
       `${data.period.start} → ${data.period.end}`;
 
+    renderStatStrip(document.getElementById("equity-stat-strip"), [
+      { label: "CAGR", value: `${data.strategy.metrics.cagr_pct}%` },
+      { label: "Sharpe ratio", value: `${data.strategy.metrics.sharpe_ratio}` },
+      { label: "Max drawdown", value: `${data.strategy.metrics.max_drawdown_pct}%` },
+      { label: "Total return", value: `${data.strategy.metrics.total_return_pct}%` },
+    ]);
+
     renderEquityBacktestMetricsTable(
       document.getElementById("equity-backtest-metrics"),
       data.strategy.metrics,

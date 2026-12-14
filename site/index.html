@@ -30,6 +30,7 @@
 
   <main class="container">
     <section class="hero">
+      <span class="eyebrow">Systematic &middot; Nasdaq-100</span>
       <h1>Absolute momentum, researched rigorously.</h1>
       <p>
         Momentum Following is a research platform built around the momentum
@@ -37,30 +38,81 @@
         tested against history, then proven out on data it's never
         seen.
       </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="strategies.html">View live strategies</a>
+        <a class="btn btn-ghost" href="research.html">Read the research</a>
+      </div>
     </section>
 
-    <section class="card-grid">
-      <div class="card">
-        <h3>Strategies</h3>
-        <p>Momentum signal definitions, from cross-sectional rotation to time-series and dual momentum.</p>
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Currently live</h2>
+        <p class="section-subtitle">Two systematic strategies, backtested and tracked on the Nasdaq-100.</p>
       </div>
-      <div class="card">
-        <h3>Research</h3>
-        <p>Notes, write-ups, and findings from ongoing momentum research.</p>
+      <div class="card-grid">
+        <div class="card feature-card">
+          <h3>Equity momentum</h3>
+          <p>Andreas Clenow's methodology: ATR-adjusted exponential regression,
+            ranked by momentum score.</p>
+          <ul class="feature-list">
+            <li><strong>Filters:</strong> gap filter, stacked-SMA trend filter, market-regime gate</li>
+            <li><strong>Sizing:</strong> fixed-fractional, ATR-adjusted</li>
+          </ul>
+          <a class="btn btn-ghost" href="strategy-equity-momentum.html">View strategy &rarr;</a>
+        </div>
+        <div class="card feature-card">
+          <h3>Dual SMA Trend</h3>
+          <p>Buy when price is above its 20-day SMA and the 20-day SMA is
+            above the 50-day SMA.</p>
+          <ul class="feature-list">
+            <li><strong>Hold:</strong> through dips, no stop-loss</li>
+            <li><strong>Exit:</strong> only on a 20/50-day SMA downward crossover</li>
+          </ul>
+          <a class="btn btn-ghost" href="strategy-dual-sma-trend.html">View strategy &rarr;</a>
+        </div>
       </div>
-      <div class="card">
-        <h3>Datasets</h3>
-        <p>The market data sources and datasets used across the platform.</p>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">How a strategy gets here</h2>
+        <p class="section-subtitle">Every rule on this site follows the same path before it's trusted.</p>
       </div>
-      <div class="card">
-        <h3>Backtesting</h3>
-        <p>A consistent engine for evaluating momentum strategies against historical data.</p>
+      <div class="step-flow">
+        <div class="step">
+          <span class="step-number">1</span>
+          <h4>Define the rule</h4>
+          <p>A hypothesis becomes a precise, mechanical signal — no discretion, no lookahead.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">2</span>
+          <h4>Backtest against history</h4>
+          <p>Run against years of historical data and compared to a buy-and-hold benchmark.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">3</span>
+          <h4>Track it live</h4>
+          <p>Results are refreshed on a schedule, so performance is never frozen at publish time.</p>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer class="container">
-    &copy; 2026 Momentum Following. All rights reserved.
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="nav-brand" href="index.html">Momentum Following</a>
+        <p>Systematic momentum research, backtested against history and refreshed on a schedule.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="strategies.html">Strategies</a>
+        <a href="research.html">Research</a>
+        <a href="datasets.html">Datasets</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="footer-github" href="https://github.com/eshinhw/momentum-following">GitHub &#8599;</a>
+    </div>
+    <div class="container footer-bottom">&copy; 2026 Momentum Following. All rights reserved.</div>
   </footer>
 
   <script src="assets/js/nav.js"></script>

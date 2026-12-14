@@ -37,18 +37,27 @@
     <div class="card-grid">
       <div class="card">
         <span class="tag">Live</span>
-        <h3>SMA crossover vs. buy-and-hold</h3>
-        <p>The platform's first strategy: a 20/50-day SMA crossover on
-          SPY, backtested in-sample from 2015 and then run forward on
-          the most recent year it never trained on. Full equity curves
-          and risk metrics are on the <a href="strategies.html">Strategies page</a>.</p>
+        <h3>Why the stacked-SMA filter lagged in 2023</h3>
+        <p>Diagnosing a stretch of underperformance against QQQ: the
+          stricter 20/50/100/200-day SMA stack was slow to re-enter
+          mega-caps whose long-term SMAs hadn't healed since the 2022
+          bear market, missing a month or more of the recovery.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Live</span>
+        <h3>Dual-SMA entry-rule comparison</h3>
+        <p>Three entry rules backtested head-to-head on the Nasdaq-100: the
+          original 20/50/100/200-day stack, a looser 20/50-only rule, and a
+          middle ground with a 200-day price filter. The 20/50-only rule won
+          on every return and risk-adjusted metric and is now the strategy's
+          official rule — full results on the
+          <a href="strategy-dual-sma-trend.html">Dual SMA Trend page</a>.</p>
       </div>
       <div class="card">
         <span class="tag tag-muted">Planned</span>
         <h3>Does momentum persist across regimes?</h3>
-        <p>How cross-sectional momentum performance holds up across
-          bull, bear, and sideways markets — pending a second strategy
-          and asset universe to test it on.</p>
+        <p>How equity momentum and dual-SMA trend following hold up across
+          bull, bear, and sideways markets, compared head-to-head.</p>
       </div>
       <div class="card">
         <span class="tag tag-muted">Planned</span>
@@ -60,8 +69,21 @@
     </div>
   </main>
 
-  <footer class="container">
-    &copy; 2026 Momentum Following. All rights reserved.
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a class="nav-brand" href="index.html">Momentum Following</a>
+        <p>Systematic momentum research, backtested against history and refreshed on a schedule.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="strategies.html">Strategies</a>
+        <a href="research.html">Research</a>
+        <a href="datasets.html">Datasets</a>
+        <a href="about.html">About</a>
+      </nav>
+      <a class="footer-github" href="https://github.com/eshinhw/momentum-following">GitHub &#8599;</a>
+    </div>
+    <div class="container footer-bottom">&copy; 2026 Momentum Following. All rights reserved.</div>
   </footer>
 
   <script src="assets/js/nav.js"></script>
