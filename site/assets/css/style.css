@@ -134,7 +134,7 @@ a:hover {
   position: absolute;
   top: 100%;
   left: 0;
-  margin: 6px 0 0;
+  margin: 0;
   min-width: 230px;
   background: var(--bg-elevated);
   border: 1px solid var(--border);
