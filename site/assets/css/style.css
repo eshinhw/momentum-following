@@ -448,6 +448,12 @@ h2 {
   min-width: 200px;
 }
 
+@media (min-width: 721px) and (max-width: 999px) {
+  .step-flow-quad .step {
+    flex: 0 1 calc(50% - 14px);
+  }
+}
+
 .step-number {
   display: inline-flex;
   align-items: center;
