@@ -526,6 +526,7 @@ h2 {
   font-weight: 600;
   padding: 3px 9px;
   border-radius: 999px;
+  white-space: nowrap;
   margin-bottom: 10px;
 }
 
@@ -590,6 +591,7 @@ th {
   margin: 0;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
