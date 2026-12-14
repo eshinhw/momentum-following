@@ -35,10 +35,14 @@ Research, and Contact. Preview it locally with:
 python3 -m http.server 4173 --directory site
 ```
 
+Deployed on [Vercel](https://vercel.com) as a static site (see
+`vercel.json`), redeployed automatically on every push to `main`.
+
 The Strategies page renders backtest and forward-test results from JSON
-files in `site/data/`. Regenerate the sample SMA crossover strategy's
-results with:
+files in `site/data/`, regenerated via:
 
 ```bash
-python -m momentum_following.backtest.run_sma_crossover
+python -m momentum_following.data.equity_momentum
+python -m momentum_following.backtest.equity_momentum
+python -m momentum_following.backtest.dual_sma_trend
 ```
