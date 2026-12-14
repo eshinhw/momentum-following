@@ -198,7 +198,7 @@ a:hover {
 /* Main / sections */
 
 main {
-  padding: 56px 0 96px;
+  padding: 36px 0 96px;
 }
 
 .hero {
@@ -274,8 +274,8 @@ main {
   margin-top: 72px;
 }
 
-.page-intro + .section {
-  margin-top: 8px;
+.page-header + .section {
+  margin-top: 0;
 }
 
 .section-header {
@@ -305,17 +305,33 @@ h2 {
   margin: 0 0 8px;
 }
 
+.page-header {
+  padding: 4px 0 24px;
+  margin-bottom: 40px;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-eyebrow {
+  display: inline-block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
+}
+
 .page-title {
-  font-size: 2.1rem;
+  font-size: 1.8rem;
   font-weight: 800;
   letter-spacing: -0.015em;
-  margin: 0 0 12px;
+  margin: 0 0 10px;
 }
 
 .page-intro {
   color: var(--text-muted);
   max-width: 640px;
-  margin: 0 0 40px;
+  margin: 0;
 }
 
 .card-grid {
