@@ -500,28 +500,6 @@ h2 {
   color: var(--text-muted);
 }
 
-.table-panel {
-  margin-top: 24px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-
-.table-panel table {
-  margin-top: 0;
-}
-
-.table-panel table th:first-child,
-.table-panel table td:first-child {
-  padding-left: 20px;
-}
-
-.table-panel table th:last-child,
-.table-panel table td:last-child {
-  padding-right: 20px;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -541,10 +519,6 @@ th {
   font-size: 0.82rem;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-}
-
-.status-muted {
-  color: var(--text-muted);
 }
 
 .contact-card {

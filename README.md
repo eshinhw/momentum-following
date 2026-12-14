@@ -29,7 +29,7 @@ pytest
 ## Website
 
 `site/` is a static site (no build step) with pages for About, Strategies,
-Research, Datasets, and Contact. Preview it locally with:
+Research, and Contact. Preview it locally with:
 
 ```bash
 python3 -m http.server 4173 --directory site
