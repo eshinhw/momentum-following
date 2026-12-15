@@ -169,11 +169,11 @@ function renderEquityTable(tbodyEl, stocks, lookbackDays, smaFastPeriod, smaPeri
     const rSquared = stock.r_squared === null ? "n/a" : stock.r_squared.toFixed(3);
     const momentum = stock.momentum_score === null ? "n/a" : `${stock.momentum_score >= 0 ? "+" : ""}${stock.momentum_score.toFixed(1)}`;
     const gap = stock.excessive_gap
-      ? `<span class="trend-fail">FAIL</span>`
-      : `<span class="trend-pass">PASS</span>`;
+      ? `<span class="status-pill status-pill-negative">FAIL</span>`
+      : `<span class="status-pill status-pill-positive">PASS</span>`;
     const trendAligned = stock.trend_aligned
-      ? `<span class="trend-pass">PASS</span>`
-      : `<span class="trend-fail">FAIL</span>`;
+      ? `<span class="status-pill status-pill-positive">PASS</span>`
+      : `<span class="status-pill status-pill-negative">FAIL</span>`;
 
     row.innerHTML = `
       <td><span class="row-toggle">${isExpanded ? "▾" : "▸"}</span>${stock.ticker}</td>
@@ -338,10 +338,13 @@ async function loadEquityMomentum() {
 
     const market = data.market_regime;
     const regimeEl = document.getElementById("market-regime");
-    regimeEl.textContent = market.is_bull
-      ? `Bull market — ${market.ticker} $${market.price.toFixed(2)} > ${market.sma_period}d SMA $${market.sma.toFixed(2)}`
-      : `Bear market — ${market.ticker} $${market.price.toFixed(2)} < ${market.sma_period}d SMA $${market.sma.toFixed(2)}, no new positions`;
-    regimeEl.className = "result-period " + (market.is_bull ? "regime-bull" : "regime-bear");
+    const regimePill = market.is_bull
+      ? `<span class="status-pill status-pill-positive">BULL</span>`
+      : `<span class="status-pill status-pill-negative">BEAR</span>`;
+    regimeEl.innerHTML = market.is_bull
+      ? `${regimePill}${market.ticker} $${market.price.toFixed(2)} &gt; ${market.sma_period}d SMA $${market.sma.toFixed(2)}`
+      : `${regimePill}${market.ticker} $${market.price.toFixed(2)} &lt; ${market.sma_period}d SMA $${market.sma.toFixed(2)}, no new positions`;
+    regimeEl.className = "result-period";
 
     equityTableState.stocks = data.stocks;
     equityTableState.regressionLookbackDays = data.regression_lookback_days;

@@ -54,8 +54,8 @@ function renderDualSmaTrendLegend(containerEl, series) {
   }
 }
 
-function renderDualSmaTrendChart(containerEl, series) {
-  return renderBacktestChart(containerEl, series);
+function renderDualSmaTrendChart(containerEl, series, rangeButtonsEl) {
+  return renderBacktestChart(containerEl, series, rangeButtonsEl);
 }
 
 async function loadDualSmaTrend() {
@@ -111,7 +111,11 @@ async function loadDualSmaTrend() {
       { label: data.benchmark.label, metrics: data.benchmark.metrics },
     ]);
 
-    renderDualSmaTrendChart(document.getElementById("dual-sma-trend-chart"), series);
+    renderDualSmaTrendChart(
+      document.getElementById("dual-sma-trend-chart"),
+      series,
+      document.getElementById("dual-sma-trend-chart-range")
+    );
   } catch (err) {
     metaEl.textContent = "Dual SMA Trend results are not available yet.";
     console.error(err);

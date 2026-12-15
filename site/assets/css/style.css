@@ -6,6 +6,10 @@
   --text-muted: #9a9fa6;
   --accent: #ff6b4a;
   --accent-soft: rgba(255, 107, 74, 0.12);
+  --positive: #34d399;
+  --positive-soft: rgba(52, 211, 153, 0.14);
+  --negative: #f87171;
+  --negative-soft: rgba(248, 113, 113, 0.14);
   --max-width: 1100px;
   --radius: 6px;
 }
@@ -667,23 +671,59 @@ th {
   overflow-x: auto;
 }
 
-.regime-bull {
-  color: var(--accent);
+.result-period .status-pill {
+  margin-right: 8px;
+  vertical-align: 1px;
 }
 
-.regime-bear {
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+.status-pill-positive {
+  background: var(--positive-soft);
+  color: var(--positive);
+}
+
+.status-pill-negative {
+  background: var(--negative-soft);
+  color: var(--negative);
+}
+
+.chart-range-buttons {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.chart-range-btn {
+  background: transparent;
+  border: 1px solid var(--border);
   color: var(--text-muted);
-}
-
-.trend-pass {
-  color: var(--accent);
+  font-size: 0.78rem;
   font-weight: 600;
-  font-size: 0.78rem;
+  padding: 4px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
 }
 
-.trend-fail {
-  color: var(--text-muted);
-  font-size: 0.78rem;
+.chart-range-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.chart-range-btn.is-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 #equity-table tbody tr.is-selected {

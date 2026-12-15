@@ -33,13 +33,52 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+const BACKTEST_CHART_RANGES = [
+  { label: "1Y", years: 1 },
+  { label: "3Y", years: 3 },
+  { label: "5Y", years: 5 },
+  { label: "All", years: null },
+];
+
+function renderChartRangeButtons(containerEl, instance, dates) {
+  containerEl.innerHTML = BACKTEST_CHART_RANGES.map(
+    (range, i) =>
+      `<button type="button" class="chart-range-btn${i === BACKTEST_CHART_RANGES.length - 1 ? " is-active" : ""}" data-range-index="${i}">${range.label}</button>`
+  ).join("");
+
+  const lastDate = new Date(dates[dates.length - 1]);
+  const buttons = containerEl.querySelectorAll(".chart-range-btn");
+  buttons.forEach((btn, i) => {
+    btn.addEventListener("click", () => {
+      buttons.forEach((b) => b.classList.remove("is-active"));
+      btn.classList.add("is-active");
+
+      const years = BACKTEST_CHART_RANGES[i].years;
+      if (years === null) {
+        instance.dispatchAction({ type: "dataZoom", start: 0, end: 100 });
+        return;
+      }
+      const cutoff = new Date(lastDate);
+      cutoff.setFullYear(cutoff.getFullYear() - years);
+      const cutoffStr = cutoff.toISOString().slice(0, 10);
+      const startIndex = Math.max(0, dates.findIndex((d) => d >= cutoffStr));
+      instance.dispatchAction({
+        type: "dataZoom",
+        startValue: startIndex,
+        endValue: dates.length - 1,
+      });
+    });
+  });
+}
+
 /**
  * @param containerEl - element to render into
  * @param series - [{ name, color, data: [{date, equity}], area }]
  *   `area` (optional): true to fill under the line with a gradient —
  *   use for the "hero" series only, typically the strategy itself.
+ * @param rangeButtonsEl - optional element to render 1Y/3Y/5Y/All quick-zoom buttons into
  */
-function renderBacktestChart(containerEl, series) {
+function renderBacktestChart(containerEl, series, rangeButtonsEl) {
   const instance = echarts.init(containerEl, null, { renderer: "svg" });
   backtestChartInstances.push(instance);
 
@@ -139,6 +178,10 @@ function renderBacktestChart(containerEl, series) {
   });
 
   new ResizeObserver(() => instance.resize()).observe(containerEl);
+
+  if (rangeButtonsEl) {
+    renderChartRangeButtons(rangeButtonsEl, instance, dates);
+  }
 
   return instance;
 }

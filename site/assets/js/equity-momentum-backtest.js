@@ -23,11 +23,15 @@ function renderEquityBacktestMetricsTable(tableEl, strategyMetrics, benchmarkMet
   }
 }
 
-function renderEquityBacktestChart(containerEl, strategyCurve, benchmarkCurve) {
-  return renderBacktestChart(containerEl, [
-    { name: "Strategy", color: "#ff6b4a", data: strategyCurve, area: true },
-    { name: "Benchmark", color: "#60a5fa", data: benchmarkCurve },
-  ]);
+function renderEquityBacktestChart(containerEl, strategyCurve, benchmarkCurve, rangeButtonsEl) {
+  return renderBacktestChart(
+    containerEl,
+    [
+      { name: "Strategy", color: "#ff6b4a", data: strategyCurve, area: true },
+      { name: "Benchmark", color: "#60a5fa", data: benchmarkCurve },
+    ],
+    rangeButtonsEl
+  );
 }
 
 async function loadEquityBacktest() {
@@ -68,7 +72,8 @@ async function loadEquityBacktest() {
     renderEquityBacktestChart(
       document.getElementById("equity-backtest-chart"),
       data.strategy.equity_curve,
-      data.benchmark.equity_curve
+      data.benchmark.equity_curve,
+      document.getElementById("equity-chart-range")
     );
   } catch (err) {
     metaEl.textContent = "Backtest results are not available yet.";
