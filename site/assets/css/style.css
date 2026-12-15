@@ -107,8 +107,7 @@ a:hover {
   letter-spacing: 0.08em;
 }
 
-.nav-links a:hover,
-.nav-dropdown-trigger:hover {
+.nav-links a:hover {
   color: var(--text);
   text-decoration: none;
 }
