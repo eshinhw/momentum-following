@@ -36,6 +36,61 @@
     <p class="stat-strip-label" id="dual-sma-trend-stat-period"></p>
     <div class="stat-strip" id="dual-sma-trend-stat-strip"></div>
 
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Methodology</h2>
+        <p class="section-subtitle">Five rules, applied in order, from entry to rebalance.</p>
+      </div>
+      <div class="step-flow">
+        <div class="step">
+          <span class="step-number">1</span>
+          <h4>Entry: price and trend aligned</h4>
+          <p>Buy only when price is above its 20-day SMA <em>and</em> the
+            20-day SMA is above the 50-day SMA. Both conditions have to hold
+            together — a two-moving-average confirmation that the trend is
+            current, not just a momentary bounce in price.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">2</span>
+          <h4>Hold: no stop-loss</h4>
+          <p>Once a position is in, it's held through ordinary price dips. The
+            strategy deliberately doesn't react to short-term drawdowns, on the
+            premise that getting shaken out by noise costs more over time than
+            riding out a temporary pullback in an otherwise intact trend.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">3</span>
+          <h4>Exit: trend reversal, not price level</h4>
+          <p>The only thing that closes a position is its 20-day SMA crossing
+            back below its 50-day SMA. Exits are driven by a change in trend
+            structure, not by a price target, a trailing stop, or a time
+            limit — so a held stock that would no longer qualify as a fresh
+            entry still isn't sold until the crossover actually happens.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">4</span>
+          <h4>Size and rank new entries, rebalance weekly</h4>
+          <p>New positions use the same ATR fixed-fractional sizing as equity
+            momentum — weight = risk factor × price ÷ ATR — and are ranked by
+            momentum score when more stocks qualify than fit in the book. The
+            whole portfolio is re-evaluated weekly: new entries are added,
+            existing holdings are checked against the exit rule above, and the
+            rest sits in cash.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">5</span>
+          <h4>Why 20/50, not a stricter stack</h4>
+          <p>Two stricter variants were tested head-to-head: a full
+            20/50/100/200-day SMA stack, and a looser rule adding a 200-day
+            price filter. The plain 20/50 rule won on every return and
+            risk-adjusted metric — it re-enters a recovering trend faster than
+            requiring every longer-term average to heal first — so it's the
+            one used live. The other two stay on the chart as reference
+            comparisons.</p>
+        </div>
+      </div>
+    </section>
+
     <div class="result-block">
       <div class="result-block-header">
         <h3>Allocation <span class="tag tag-muted">Ranked greedy fill, fixed-fractional sizing</span></h3>

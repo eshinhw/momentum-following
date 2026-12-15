@@ -36,6 +36,70 @@
     <p class="stat-strip-label" id="equity-stat-period"></p>
     <div class="stat-strip" id="equity-stat-strip"></div>
 
+    <section class="section">
+      <div class="section-header">
+        <h2 class="section-title">Methodology</h2>
+        <p class="section-subtitle">Six rules, applied in order, from ranking signal to rebalance.</p>
+      </div>
+      <div class="step-flow">
+        <div class="step">
+          <span class="step-number">1</span>
+          <h4>Rank by momentum score</h4>
+          <p>Fit an exponential regression — ln(price) vs. time — over a trailing
+            90-day window for every stock in the universe. The annualized slope
+            measures how fast the trend is growing; multiplying it by R² (the
+            regression's goodness of fit) rewards a smooth, steady climb and
+            penalizes a choppy one, so two stocks with the same return rank
+            differently if one got there more consistently.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">2</span>
+          <h4>Filter out fake trends</h4>
+          <p>Clenow's gap filter: a stock is disqualified if any single-day move
+            over the trailing 90 days exceeds 15%, no matter how good its
+            momentum score looks. The goal is to screen out trends that are
+            really just one earnings jump or news shock, not genuine sustained
+            price action.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">3</span>
+          <h4>Confirm the trend across timeframes</h4>
+          <p>Require price above its own 50-, 100-, and 200-day SMAs, with those
+            SMAs stacked fast-over-slow (50 &gt; 100 &gt; 200). This catches
+            stocks whose short-term regression still looks positive even after
+            they've started rolling over on longer timeframes, and keeps them
+            out of the book.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">4</span>
+          <h4>Gate new positions on the market regime</h4>
+          <p>Before any stock-level rule is even applied, check the S&amp;P 500
+            (via SPY) against its own 200-day SMA. Below it, the entire
+            allocation goes to cash regardless of how well individual stocks
+            score — the strategy doesn't fight a broad market downtrend one
+            stock at a time.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">5</span>
+          <h4>Size positions by volatility, not conviction</h4>
+          <p>Each position is sized so that a single ATR (Average True Range)
+            move equals a fixed share of account value: weight = risk factor
+            × price ÷ ATR. A volatile stock gets a smaller position than a calm
+            one for the same dollar risk, so no single name can dominate the
+            portfolio's risk just because it's expensive or jumpy.</p>
+        </div>
+        <div class="step">
+          <span class="step-number">6</span>
+          <h4>Fill the book top-down, rebalance weekly</h4>
+          <p>Starting from the top of the ranked, qualified list, positions are
+            added one at a time until the next one would push total allocation
+            over 100%; whatever's left is held as cash. The whole process
+            reruns weekly, so the book keeps rotating into whichever stocks
+            currently have the strongest, smoothest trend.</p>
+        </div>
+      </div>
+    </section>
+
     <div class="result-block">
       <h3>Momentum ranking</h3>
       <div class="table-controls">

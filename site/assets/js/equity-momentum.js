@@ -332,13 +332,9 @@ async function loadEquityMomentum() {
 
     const qualifiedCount = data.stocks.filter((stock) => stock.qualifies).length;
     metaEl.textContent =
-      `ATR-adjusted exponential regression (${data.regression_lookback_days}-day lookback) ranked across ` +
-      `all ${data.universe_size} ${data.universe} stocks. Qualified by momentum score > 0, a gap filter ` +
-      `(no single-day move over ${(data.gap_threshold * 100).toFixed(0)}% in ${data.gap_lookback_days} days), ` +
-      `and a confirmed trend (price above, and SMAs stacked, ${data.sma_fast_period} > ${data.sma_period} > ` +
-      `${data.trend_sma_period}-day) ` +
-      `— ${qualifiedCount} qualify today, ${data.positions_held} fit in the book. ` +
-      `Risk factor ${(data.risk_factor * 100).toFixed(2)}% per ATR move. Generated ${new Date(data.generated_at).toLocaleString()}.`;
+      `Ranked across all ${data.universe_size} ${data.universe} stocks today — ` +
+      `${qualifiedCount} qualify, ${data.positions_held} fit in the book. ` +
+      `Generated ${new Date(data.generated_at).toLocaleString()}.`;
 
     const market = data.market_regime;
     const regimeEl = document.getElementById("market-regime");
