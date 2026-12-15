@@ -71,14 +71,39 @@ function renderChartRangeButtons(containerEl, instance, dates) {
   });
 }
 
+function rebaseSeriesData(rawData, baseIndex, initialValue) {
+  const base = rawData[baseIndex];
+  if (!base && base !== 0) return rawData;
+  return rawData.map((v) => (v === null || v === undefined ? v : (v / base) * initialValue));
+}
+
+function attachRebaseOnZoom(instance, dates, rawSeriesData, initialValue) {
+  instance.on("datazoom", () => {
+    const dz = instance.getOption().dataZoom[0];
+    const startIndex =
+      dz.startValue !== undefined && dz.startValue !== null
+        ? Math.round(dz.startValue)
+        : Math.round((dz.start / 100) * (dates.length - 1));
+    const clampedIndex = Math.max(0, Math.min(startIndex, dates.length - 1));
+    instance.setOption({
+      series: rawSeriesData.map((data) => ({ data: rebaseSeriesData(data, clampedIndex, initialValue) })),
+    });
+  });
+}
+
 /**
  * @param containerEl - element to render into
  * @param series - [{ name, color, data: [{date, equity}], area }]
  *   `area` (optional): true to fill under the line with a gradient —
  *   use for the "hero" series only, typically the strategy itself.
  * @param rangeButtonsEl - optional element to render 1Y/3Y/5Y/All quick-zoom buttons into
+ * @param options.rebase - when true, re-bases every series so they all read
+ *   the same initial value at the left edge of whatever range is currently
+ *   zoomed to (via the range buttons, the slider, or drag-to-zoom), so
+ *   comparisons within a zoomed window aren't skewed by compounding that
+ *   happened before the window started.
  */
-function renderBacktestChart(containerEl, series, rangeButtonsEl) {
+function renderBacktestChart(containerEl, series, rangeButtonsEl, options = {}) {
   const instance = echarts.init(containerEl, null, { renderer: "svg" });
   backtestChartInstances.push(instance);
 
@@ -181,6 +206,12 @@ function renderBacktestChart(containerEl, series, rangeButtonsEl) {
 
   if (rangeButtonsEl) {
     renderChartRangeButtons(rangeButtonsEl, instance, dates);
+  }
+
+  if (options.rebase) {
+    const rawSeriesData = series.map((s) => s.data.map((point) => point.equity));
+    const initialValue = rawSeriesData[0][0];
+    attachRebaseOnZoom(instance, dates, rawSeriesData, initialValue);
   }
 
   return instance;

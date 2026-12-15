@@ -55,7 +55,7 @@ function renderDualSmaTrendLegend(containerEl, series) {
 }
 
 function renderDualSmaTrendChart(containerEl, series, rangeButtonsEl) {
-  return renderBacktestChart(containerEl, series, rangeButtonsEl);
+  return renderBacktestChart(containerEl, series, rangeButtonsEl, { rebase: true });
 }
 
 async function loadDualSmaTrend() {
