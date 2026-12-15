@@ -98,7 +98,8 @@ a:hover {
   padding: 0;
 }
 
-.nav-links a {
+.nav-links a,
+.nav-dropdown-trigger {
   color: var(--text-muted);
   font-size: 0.8rem;
   font-weight: 600;
@@ -106,7 +107,8 @@ a:hover {
   letter-spacing: 0.08em;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-dropdown-trigger:hover {
   color: var(--text);
   text-decoration: none;
 }
@@ -119,10 +121,16 @@ a:hover {
   position: relative;
 }
 
-.nav-dropdown > a {
+.nav-dropdown-trigger {
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  cursor: pointer;
 }
 
 .nav-caret {
